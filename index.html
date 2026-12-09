@@ -1,0 +1,2351 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Coding Coach</title>
+<style>
+/* ============================================================
+   AI CODING COACH — DESIGN SYSTEM
+   ============================================================ */
+:root{
+  --bg:#070b16; --bg-2:#0a1020; --card:#101a2e; --card-2:#15213a;
+  --line:#1e2b47; --line-2:#28375a;
+  --text:#e9eefb; --muted:#92a2c4; --dim:#64739a;
+  --blue:#3d7bff; --cyan:#22d3ee; --purple:#a855f7;
+  --accent:var(--blue); --accent-2:var(--purple);
+  --green:#2ee6a8; --amber:#ffc34d; --red:#ff6b81;
+  --grad:linear-gradient(135deg,var(--accent),var(--accent-2));
+  --radius:16px; --radius-sm:10px;
+  --shadow:0 18px 40px -22px rgba(0,0,0,.9);
+  --sidebar:252px; --font:'Segoe UI',Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:'JetBrains Mono',Consolas,'Courier New',monospace;
+}
+html[data-accent="purple"]{--accent:#a855f7;--accent-2:#3d7bff;}
+html[data-accent="cyan"]{--accent:#22d3ee;--accent-2:#3d7bff;}
+html[data-theme="light"]{
+  --bg:#f3f6fd; --bg-2:#ffffff; --card:#ffffff; --card-2:#f6f8ff;
+  --line:#e2e8f5; --line-2:#d2dcf0; --text:#141c30; --muted:#51618a; --dim:#7d8bb0;
+  --shadow:0 16px 36px -26px rgba(20,35,80,.45);
+}
+html[data-fs="large"]{font-size:17.5px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font);
+  min-height:100vh; -webkit-font-smoothing:antialiased; line-height:1.55;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(760px 420px at 12% -8%,rgba(61,123,255,.18),transparent 60%),
+             radial-gradient(640px 400px at 92% 4%,rgba(168,85,247,.16),transparent 60%);
+}
+html[data-theme="light"] body::before{opacity:.5}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:20px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+.sidebar{
+  width:var(--sidebar); flex:0 0 var(--sidebar); background:rgba(10,16,32,.86);
+  border-right:1px solid var(--line); padding:20px 14px; position:fixed; inset:0 auto 0 0;
+  height:100vh; overflow-y:auto; backdrop-filter:blur(14px); transition:transform .28s ease; z-index:60;
+}
+html[data-theme="light"] .sidebar{background:rgba(255,255,255,.92)}
+.main{margin-left:var(--sidebar);flex:1;min-width:0;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 20px}
+.brand .logo{
+  width:40px;height:40px;border-radius:12px;background:var(--grad);display:grid;place-items:center;
+  font-size:20px;box-shadow:0 10px 22px -10px var(--accent)
+}
+.brand b{font-size:16.5px;letter-spacing:.2px;display:block}
+.brand span{font-size:11px;color:var(--dim);letter-spacing:.9px;text-transform:uppercase}
+.navlabel{font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);padding:14px 12px 7px}
+.nav a{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:var(--muted);
+  font-size:14px;font-weight:500;margin-bottom:3px;transition:.18s;border:1px solid transparent
+}
+.nav a i{width:22px;text-align:center;font-style:normal;font-size:15px}
+.nav a:hover{background:var(--card);color:var(--text)}
+.nav a.active{background:var(--grad);color:#fff;box-shadow:0 12px 24px -16px var(--accent);border-color:transparent}
+.nav a.active i{filter:drop-shadow(0 0 6px rgba(255,255,255,.5))}
+.side-card{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.side-card h5{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px}
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:13px 26px;
+  background:rgba(7,11,22,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)
+}
+html[data-theme="light"] .topbar{background:rgba(255,255,255,.85)}
+.hamburger{display:none;font-size:20px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.search{position:relative;flex:1;max-width:460px}
+.search input{
+  width:100%;background:var(--card);border:1px solid var(--line);border-radius:11px;
+  padding:10px 14px 10px 36px;outline:none;font-size:13.5px
+}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,123,255,.14)}
+.search .ic{position:absolute;left:12px;top:9px;color:var(--dim);font-size:14px}
+.results{
+  position:absolute;top:46px;left:0;right:0;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);overflow:hidden;display:none;max-height:340px;overflow-y:auto
+}
+.results.show{display:block}
+.results button{display:block;width:100%;text-align:left;padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line)}
+.results button:hover{background:var(--card-2)}
+.results small{color:var(--dim);display:block;font-size:11px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted);white-space:nowrap
+}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:17px}
+.content{padding:26px;max-width:1360px;width:100%}
+.view{display:none;animation:fade .3s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Components ---------- */
+.page-head{margin-bottom:20px}
+.page-head h1{font-size:25px;letter-spacing:-.4px;margin-bottom:5px}
+.page-head p{color:var(--muted);font-size:13.5px;max-width:720px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 small{margin-left:auto;font-size:11.5px;color:var(--dim);font-weight:400}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.split{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--grad);color:#fff;
+  padding:10px 16px;border-radius:11px;font-size:13.5px;font-weight:600;transition:.18s;
+  box-shadow:0 12px 24px -16px var(--accent)
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn:active{transform:none}
+.btn.ghost{background:var(--card-2);color:var(--text);border:1px solid var(--line-2);box-shadow:none}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn.danger{background:linear-gradient(135deg,#ff6b81,#b4245a)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.tag.b{color:var(--green);border-color:rgba(46,230,168,.35);background:rgba(46,230,168,.09)}
+.tag.i{color:var(--amber);border-color:rgba(255,195,77,.35);background:rgba(255,195,77,.09)}
+.tag.a{color:var(--red);border-color:rgba(255,107,129,.35);background:rgba(255,107,129,.09)}
+.tag.demo{color:var(--purple);border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.12)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:auto -30px -40px auto;width:120px;height:120px;background:var(--grad);opacity:.1;border-radius:50%}
+.stat .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.stat .val{font-size:27px;font-weight:700;margin-top:7px;letter-spacing:-.6px}
+.stat .sub{font-size:11.5px;color:var(--dim);margin-top:3px}
+.bar{height:8px;border-radius:99px;background:var(--card-2);overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .6s cubic-bezier(.3,1,.4,1)}
+.list-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.list-row:last-child{border-bottom:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 9px}
+.muted{color:var(--muted)} .dim{color:var(--dim)} .small{font-size:12.5px}
+.empty{text-align:center;padding:30px 16px;color:var(--dim);font-size:13px}
+.empty .ico{font-size:30px;display:block;margin-bottom:8px;opacity:.75}
+.notice{
+  display:flex;gap:10px;background:rgba(168,85,247,.09);border:1px solid rgba(168,85,247,.3);
+  border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--muted);margin-bottom:14px
+}
+.notice b{color:var(--text)}
+.notice.info{background:rgba(61,123,255,.09);border-color:rgba(61,123,255,.3)}
+.notice.warn{background:rgba(255,195,77,.09);border-color:rgba(255,195,77,.3)}
+pre.code{
+  background:#070c18;border:1px solid var(--line);border-radius:12px;padding:13px 14px;overflow-x:auto;
+  font-family:var(--mono);font-size:12.6px;line-height:1.65;color:#cfe0ff;position:relative
+}
+html[data-theme="light"] pre.code{background:#0d1426;color:#d8e4ff}
+.codewrap{position:relative;margin:10px 0}
+.copybtn{position:absolute;top:8px;right:8px;background:var(--card-2);border:1px solid var(--line-2);border-radius:8px;padding:4px 9px;font-size:11px;color:var(--muted)}
+.copybtn:hover{color:var(--text);border-color:var(--accent)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.inp,select.inp,textarea.inp{
+  width:100%;background:var(--bg-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+  outline:none;font-size:13.5px;transition:.16s
+}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,123,255,.13)}
+textarea.inp{resize:vertical;min-height:110px;font-family:var(--mono);font-size:12.8px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12.8px;color:var(--muted)}
+.tab.active{background:var(--grad);color:#fff;border-color:transparent}
+.toast-wrap{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:9px}
+.toast{
+  background:var(--card);border:1px solid var(--line-2);border-left:3px solid var(--accent);border-radius:11px;
+  padding:11px 15px;font-size:13px;box-shadow:var(--shadow);animation:slideIn .25s ease;max-width:330px
+}
+.toast.ok{border-left-color:var(--green)} .toast.err{border-left-color:var(--red)} .toast.warn{border-left-color:var(--amber)}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.modal{position:fixed;inset:0;background:rgba(3,6,14,.72);z-index:300;display:none;place-items:center;padding:20px;backdrop-filter:blur(4px)}
+.modal.show{display:grid}
+.modal .box{background:var(--card);border:1px solid var(--line-2);border-radius:18px;padding:22px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+.modal h3{font-size:17px;margin-bottom:9px}
+.modal p{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+.modal .row{display:flex;gap:10px;justify-content:flex-end}
+.spinner{width:15px;height:15px;border:2px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-ring{transform:rotate(-90deg)}
+.progress-ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring-bg{stroke:var(--card-2)} .ring-fg{stroke:url(#ringgrad);transition:stroke-dashoffset .8s ease}
+
+/* ---------- Course / challenge cards ---------- */
+.course{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+.course:hover{border-color:var(--accent);transform:translateY(-3px)}
+.course .ic{width:42px;height:42px;border-radius:12px;background:var(--card-2);display:grid;place-items:center;font-size:21px;border:1px solid var(--line)}
+.course h4{font-size:15px} .course p{font-size:12.6px;color:var(--muted);flex:1}
+.course .meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim)}
+.lesson-row{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card-2);font-size:13.3px;transition:.16s;width:100%;text-align:left}
+.lesson-row:hover{border-color:var(--accent)}
+.lesson-row .num{width:26px;height:26px;border-radius:8px;background:var(--bg-2);display:grid;place-items:center;font-size:11.5px;color:var(--muted);flex:0 0 26px}
+.lesson-row.done .num{background:rgba(46,230,168,.15);color:var(--green)}
+
+/* ---------- Chat ---------- */
+.chat-wrap{display:flex;flex-direction:column;height:min(640px,72vh)}
+.chat-log{flex:1;overflow-y:auto;padding:4px 4px 10px;display:flex;flex-direction:column;gap:13px}
+.msg{display:flex;gap:10px;max-width:86%}
+.msg .ava{width:31px;height:31px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:0 0 31px;border:1px solid var(--line)}
+.msg.bot .ava{background:var(--grad);border-color:transparent}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .bubble{background:var(--card-2);border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:13.4px}
+.msg.me .bubble{background:var(--grad);color:#fff;border-color:transparent}
+.msg .bubble p{margin-bottom:7px} .msg .bubble p:last-child{margin-bottom:0}
+.chat-input{display:flex;gap:9px;margin-top:12px;align-items:flex-end}
+.chat-input textarea{flex:1;min-height:46px;max-height:130px;font-family:var(--font);font-size:13.5px;resize:none}
+.sugg{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.sugg button{font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--muted)}
+.sugg button:hover{border-color:var(--accent);color:var(--text)}
+.typing span{width:6px;height:6px;background:var(--muted);border-radius:50%;display:inline-block;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.18s} .typing span:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+
+/* ---------- Editor ---------- */
+.editor-shell{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#070c18}
+.editor-bar{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--card-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.editor-bar select{background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px}
+.editor{width:100%;min-height:330px;background:#070c18;color:#cfe0ff;border:none;outline:none;padding:14px;font-family:var(--mono);font-size:13px;line-height:1.65;resize:vertical;tab-size:2}
+.console{background:#05080f;border:1px solid var(--line);border-radius:14px;padding:13px;font-family:var(--mono);font-size:12.6px;min-height:150px;max-height:300px;overflow:auto;color:#b9ccf0;white-space:pre-wrap;word-break:break-word}
+.console .ln-err{color:var(--red)} .console .ln-ok{color:var(--green)} .console .ln-sys{color:var(--dim)}
+
+/* ---------- Visualizer ---------- */
+.viz{display:flex;align-items:flex-end;gap:7px;min-height:190px;padding:16px;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.vbar{min-width:34px;border-radius:8px 8px 4px 4px;background:var(--card-2);border:1px solid var(--line-2);display:flex;align-items:flex-end;justify-content:center;font-size:11.5px;padding-bottom:5px;color:var(--muted);transition:.3s}
+.vbar.hl{background:var(--grad);color:#fff;border-color:transparent;transform:translateY(-6px)}
+.vbar.ok{background:rgba(46,230,168,.25);border-color:var(--green);color:var(--green)}
+.vbar.cmp{background:rgba(255,195,77,.22);border-color:var(--amber);color:var(--amber)}
+.vnode{min-width:54px;height:48px;border-radius:11px;border:1px solid var(--line-2);background:var(--card-2);display:grid;place-items:center;font-size:13px;transition:.25s}
+.vnode.hl{background:var(--grad);color:#fff;border-color:transparent}
+.vstack{display:flex;flex-direction:column-reverse;gap:7px;align-items:center;min-height:190px;justify-content:flex-start;padding:16px;background:var(--bg-2);border:1px solid var(--line);border-radius:14px}
+.vrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:190px;padding:16px;background:var(--bg-2);border:1px solid var(--line);border-radius:14px}
+.vnote{margin-top:11px;font-size:13px;color:var(--muted);background:var(--card-2);border:1px solid var(--line);border-radius:11px;padding:10px 13px;min-height:42px}
+.tree-lvl{display:flex;gap:9px;justify-content:center;margin-bottom:9px;flex-wrap:wrap}
+
+/* ---------- Quiz ---------- */
+.opt{display:block;width:100%;text-align:left;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card-2);margin-bottom:9px;font-size:13.6px;transition:.16s}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:rgba(61,123,255,.12)}
+.opt.right{border-color:var(--green);background:rgba(46,230,168,.13)}
+.opt.wrong{border-color:var(--red);background:rgba(255,107,129,.13)}
+.swoc{border-radius:14px;padding:15px;border:1px solid var(--line);background:var(--card-2)}
+.swoc h4{font-size:13.5px;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.swoc ul{list-style:none;font-size:12.8px;color:var(--muted)}
+.swoc li{padding:5px 0 5px 16px;position:relative}
+.swoc li::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+.swoc.s{border-left:3px solid var(--green)} .swoc.w{border-left:3px solid var(--red)}
+.swoc.o{border-left:3px solid var(--blue)} .swoc.c{border-left:3px solid var(--amber)}
+.hintcard{border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:10px;background:var(--card-2)}
+.hintcard.locked{opacity:.55}
+.hintcard h5{font-size:13px;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.week{display:flex;align-items:flex-end;gap:10px;height:132px;padding-top:8px}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.week .d i{width:100%;max-width:34px;background:var(--grad);border-radius:7px 7px 3px 3px;min-height:4px;transition:height .6s ease;display:block}
+.week .d span{font-size:10.5px;color:var(--dim)}
+.scroll-x{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1080px){.g4{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%)} .sidebar.open{transform:none}
+  .main{margin-left:0} .hamburger{display:block} .content{padding:18px 15px}
+  .g2,.g3,.g4{grid-template-columns:1fr} .topbar{padding:11px 15px}
+  .hide-sm{display:none}
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55;display:none} .backdrop.show{display:block}
+}
+@media(max-width:520px){.page-head h1{font-size:21px}.stat .val{font-size:23px}.msg{max-width:95%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div><b>AI Coding Coach</b><span>Learn · Practice · Grow</span></div>
+    </div>
+    <div class="navlabel">Workspace</div>
+    <nav class="nav" id="nav">
+      <a href="#/dashboard" data-page="dashboard"><i>🏠</i>Dashboard</a>
+      <a href="#/tutor" data-page="tutor"><i>🤖</i>AI Coding Tutor</a>
+      <a href="#/playground" data-page="playground"><i>⌨️</i>Code Playground</a>
+      <a href="#/debug" data-page="debug"><i>🛠️</i>Debugging Assistant</a>
+      <div class="navlabel">Learn</div>
+      <a href="#/academy" data-page="academy"><i>📚</i>Learning Academy</a>
+      <a href="#/challenges" data-page="challenges"><i>🏆</i>Coding Challenges</a>
+      <a href="#/dsa" data-page="dsa"><i>🧩</i>DSA Visualizer</a>
+      <a href="#/quizzes" data-page="quizzes"><i>📝</i>Quizzes</a>
+      <div class="navlabel">You</div>
+      <a href="#/progress" data-page="progress"><i>📊</i>My Progress</a>
+      <a href="#/settings" data-page="settings"><i>⚙️</i>Settings</a>
+    </nav>
+    <div class="side-card">
+      <h5>Daily goal</h5>
+      <div class="bar"><i id="sideGoalBar" style="width:0%"></i></div>
+      <div class="small dim" style="margin-top:7px" id="sideGoalText">0 of 3 activities today</div>
+    </div>
+    <div class="side-card" style="text-align:center">
+      <div style="font-size:22px">🔥</div>
+      <div style="font-size:19px;font-weight:700" id="sideStreak">0</div>
+      <div class="small dim">day learning streak</div>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Open menu">☰</button>
+      <div class="search">
+        <span class="ic">🔍</span>
+        <input id="searchInput" type="text" placeholder="Search courses, lessons, challenges, topics..." autocomplete="off">
+        <div class="results" id="searchResults"></div>
+      </div>
+      <div class="topbar-right">
+        <span class="chip hide-sm">🔥 <b id="topStreak">0</b> day streak</span>
+        <span class="chip hide-sm">⭐ <b id="topScore">0</b> pts</span>
+        <div class="avatar" id="topAvatar">🧑‍💻</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="view" id="view-dashboard"></section>
+
+      <!-- ============ AI TUTOR ============ -->
+      <section class="view" id="view-tutor">
+        <div class="page-head">
+          <h1>AI Coding Tutor</h1>
+          <p>Ask anything about programming. The tutor guides you to the answer with concepts, steps and examples instead of just handing over the solution.</p>
+        </div>
+        <div class="notice"><span>🧪</span><div><b>Demo mode.</b> No AI model is connected right now. Replies come from a built-in offline knowledge base and are labelled "Demo reply". Connect a backend endpoint in <a href="#/settings" style="color:var(--accent)">Settings → AI integration</a> to get real model answers.</div></div>
+        <div class="split">
+          <div class="card">
+            <h3>💬 Conversation <small><span id="chatCount">0</span> messages</small></h3>
+            <div class="sugg" id="suggestions"></div>
+            <div class="chat-wrap">
+              <div class="chat-log" id="chatLog"></div>
+              <div class="chat-input">
+                <textarea class="inp" id="chatInput" placeholder="Ask: how do for loops work in Java?" rows="1"></textarea>
+                <button class="btn" id="chatSend">Send ➤</button>
+              </div>
+              <div style="display:flex;gap:9px;margin-top:9px;flex-wrap:wrap">
+                <button class="btn ghost sm" id="chatClear">🗑 Clear chat</button>
+                <button class="btn ghost sm" id="chatHinglish">🌐 Hinglish: Off</button>
+                <span class="tag demo" style="align-self:center">Offline knowledge base</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+              <h3>🎯 Socratic hint coach</h3>
+              <p class="small muted" style="margin-bottom:11px">Four levels of help, unlocked one at a time, so you think first and copy last. Pick a challenge to coach you through.</p>
+              <select class="inp" id="hintPick"></select>
+              <a class="btn" style="width:100%;margin-top:11px" id="hintGo">Open hint levels →</a>
+            </div>
+            <div class="card">
+              <h3>📌 How to use the tutor</h3>
+              <div class="list-row"><span class="dot"></span><span>Describe the problem in your own words first.</span></div>
+              <div class="list-row"><span class="dot"></span><span>Ask "why" questions, not only "give me the code".</span></div>
+              <div class="list-row"><span class="dot"></span><span>Run every snippet in the Playground before you trust it.</span></div>
+              <div class="list-row"><span class="dot"></span><span>Turn on Hinglish if English explanations feel heavy.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PLAYGROUND ============ -->
+      <section class="view" id="view-playground">
+        <div class="page-head">
+          <h1>Code Playground</h1>
+          <p>Write code, run it and read the output. JavaScript runs for real inside an isolated sandbox in your browser. Java, Python and C++ need a server-side runner.</p>
+        </div>
+        <div id="runNotice"></div>
+        <div class="split">
+          <div>
+            <div class="editor-shell">
+              <div class="editor-bar">
+                <select id="pgLang">
+                  <option value="javascript">JavaScript</option>
+                  <option value="python">Python</option>
+                  <option value="java">Java</option>
+                  <option value="cpp">C++</option>
+                </select>
+                <select id="pgExample"></select>
+                <div style="margin-left:auto;display:flex;gap:7px;flex-wrap:wrap">
+                  <button class="btn sm" id="pgRun">▶ Run</button>
+                  <button class="btn ghost sm" id="pgReset">↺ Reset</button>
+                  <button class="btn ghost sm" id="pgCopy">⧉ Copy</button>
+                </div>
+              </div>
+              <textarea class="editor" id="pgEditor" spellcheck="false"></textarea>
+            </div>
+            <div class="card" style="margin-top:16px">
+              <h3>🖥 Output console <small><button class="btn ghost sm" id="pgClear">Clear output</button></small></h3>
+              <div class="console" id="pgConsole"><span class="ln-sys">Console ready. Write JavaScript and press Run.</span></div>
+            </div>
+            <div class="card" style="margin-top:16px" id="pgErrorCard" hidden>
+              <h3>⚠️ Error details</h3>
+              <div id="pgError" class="small"></div>
+              <button class="btn ghost sm" id="pgSendDebug" style="margin-top:11px">Send this error to the Debugging Assistant →</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+              <h3>🔐 How execution works</h3>
+              <p class="small muted">JavaScript runs in a sandboxed iframe with no access to this page, your storage or the network. A 4 second watchdog stops infinite loops. <code>eval</code> on the main page is never used.</p>
+              <p class="small muted" style="margin-top:9px">Java, Python and C++ cannot be compiled in a browser. The Run button calls <code>CodeRunner.runRemote()</code>, which posts to your own backend. Until you set that up, the console says so honestly instead of printing fake results.</p>
+            </div>
+            <div class="card">
+              <h3>🔌 Runner endpoint</h3>
+              <div class="field"><label>Backend execution URL (optional)</label><input class="inp" id="runnerUrl" placeholder="https://your-api.example.com/execute"></div>
+              <button class="btn ghost sm" id="runnerSave">Save endpoint</button>
+              <p class="small dim" style="margin-top:10px">Your API key stays on the server. The browser only calls your backend, which talks to Judge0 or a Docker sandbox and returns stdout, stderr and exit code.</p>
+            </div>
+            <div class="card">
+              <h3>⌨️ Shortcuts</h3>
+              <div class="list-row"><span class="dot"></span><span><b>Ctrl + Enter</b> run code</span></div>
+              <div class="list-row"><span class="dot"></span><span><b>Tab</b> inserts two spaces</span></div>
+              <div class="list-row"><span class="dot"></span><span>Use <b>console.log()</b> to print</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DEBUG ASSISTANT ============ -->
+      <section class="view" id="view-debug">
+        <div class="page-head">
+          <h1>Debugging Assistant</h1>
+          <p>Paste your code and the error message. The analyzer runs real pattern checks on your code and explains the most common beginner mistakes.</p>
+        </div>
+        <div class="notice info"><span>🔍</span><div><b>How this works.</b> Checks are rule-based and run fully in your browser: they catch common patterns, not every bug. Explanations come from a curated error library, clearly labelled. No AI model is connected.</div></div>
+        <div class="split">
+          <div class="card">
+            <h3>🧾 Your code and error</h3>
+            <div class="field"><label>Language</label>
+              <select class="inp" id="dbgLang"><option>Java</option><option>Python</option><option>C++</option><option>C</option><option>JavaScript</option></select>
+            </div>
+            <div class="field"><label>Code</label><textarea class="inp" id="dbgCode" placeholder="Paste the code that is failing..."></textarea></div>
+            <div class="field"><label>Error message (optional but helpful)</label><textarea class="inp" id="dbgErr" style="min-height:70px" placeholder="e.g. Exception in thread main java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5"></textarea></div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <button class="btn" id="dbgRun">🔎 Analyze error</button>
+              <button class="btn ghost" id="dbgClear">Clear</button>
+              <button class="btn ghost" id="dbgSample">Load sample bug</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>🩺 Analysis <small id="dbgStatus"></small></h3>
+            <div id="dbgOut"><div class="empty"><span class="ico">🧪</span>Paste code or an error message, then press Analyze. Results appear here.</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>📖 Common beginner error library</h3>
+          <div class="grid g3" id="errLib"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-academy"></section>
+      <section class="view" id="view-challenges"></section>
+
+      <!-- ============ DSA VISUALIZER ============ -->
+      <section class="view" id="view-dsa">
+        <div class="page-head">
+          <h1>DSA Visualizer</h1>
+          <p>Watch data structures and algorithms move step by step. Change the data, press play, and read what happens on every step.</p>
+        </div>
+        <div class="tabs" id="dsaTabs"></div>
+        <div class="card" id="dsaPanel"></div>
+      </section>
+
+      <section class="view" id="view-quizzes"></section>
+      <section class="view" id="view-progress"></section>
+      <section class="view" id="view-settings"></section>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+<div class="modal" id="modal"><div class="box">
+  <h3 id="modalTitle">Are you sure?</h3><p id="modalText"></p>
+  <div class="row"><button class="btn ghost" id="modalNo">Cancel</button><button class="btn danger" id="modalYes">Confirm</button></div>
+</div></div>
+<svg width="0" height="0"><defs><linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#3d7bff"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs></svg>
+
+<script>
+/* ============================================================
+   AI CODING COACH — APPLICATION SCRIPT
+   Sections: 1 Utils · 2 State · 3 Content data · 4 Router
+   5 Dashboard · 6 Tutor · 7 Playground · 8 Debugger
+   9 Academy · 10 Challenges · 11 DSA · 12 Quizzes
+   13 Progress+SWOC · 14 Settings · 15 Search/Boot
+   ============================================================ */
+
+/* ---------- 1. UTILITIES ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){
+  return String(s===undefined||s===null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function today(){return new Date().toISOString().slice(0,10);}
+function dayOffset(n){return new Date(Date.now()+n*86400000).toISOString().slice(0,10);}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function pct(a,b){return b<=0?0:clamp(Math.round(a/b*100),0,100);}
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function toast(msg,kind){
+  var t=document.createElement('div');
+  t.className='toast '+(kind||'');
+  t.textContent=msg;
+  $('toasts').appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='.3s';},2600);
+  setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},3000);
+}
+var _modalCb=null;
+function confirmBox(title,text,cb){
+  $('modalTitle').textContent=title; $('modalText').textContent=text;
+  _modalCb=cb; $('modal').classList.add('show');
+}
+$('modalNo').onclick=function(){$('modal').classList.remove('show');_modalCb=null;};
+$('modalYes').onclick=function(){$('modal').classList.remove('show');if(_modalCb){_modalCb();_modalCb=null;}};
+function codeBlock(src,label){
+  var id='cb'+Math.random().toString(36).slice(2,9);
+  return '<div class="codewrap"><button class="copybtn" data-copy="'+id+'">⧉ Copy</button>'+
+         '<pre class="code" id="'+id+'">'+esc(src)+'</pre>'+
+         (label?'<div class="small dim" style="margin-top:5px">'+esc(label)+'</div>':'')+'</div>';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest ? e.target.closest('[data-copy]') : null;
+  if(!b) return;
+  var node=$(b.getAttribute('data-copy'));
+  if(!node) return;
+  var txt=node.innerText;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast('Code copied to clipboard','ok');},function(){fallbackCopy(txt);});
+  } else { fallbackCopy(txt); }
+});
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea'); ta.value=txt;
+  ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy');toast('Code copied','ok');}catch(e){toast('Copy failed, select manually','err');}
+  document.body.removeChild(ta);
+}
+
+/* ---------- 2. STATE ---------- */
+var KEY='aicc_state_v2';
+function defaultState(){
+  return {
+    profile:{name:'Student',email:'',goalText:'Become job-ready in Java and DSA',language:'Java',
+             dailyGoal:3,hinglish:false,theme:'dark',accent:'blue',fontSize:'normal',avatar:'🧑‍💻',reduceMotion:false},
+    progress:{solved:[],attempted:0,lessons:[],quizzes:[],minutes:0,days:{},streak:0,lastActive:'',
+              activities:[],score:0,langXP:{Java:0,Python:0,'C++':0,C:0,JavaScript:0},hintsUsed:{}},
+    chat:[], ai:{endpoint:''}, runner:{url:''}
+  };
+}
+var S=defaultState();
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var p=JSON.parse(raw), d=defaultState();
+      S={profile:Object.assign(d.profile,p.profile||{}),
+         progress:Object.assign(d.progress,p.progress||{}),
+         chat:Array.isArray(p.chat)?p.chat:[],
+         ai:Object.assign(d.ai,p.ai||{}),
+         runner:Object.assign(d.runner,p.runner||{})};
+    }
+  }catch(e){ console.warn('State reset, stored data was unreadable.'); S=defaultState(); }
+  // streak decay check
+  var la=S.progress.lastActive;
+  if(la && la!==today() && la!==dayOffset(-1)) S.progress.streak=0;
+  applyTheme();
+}
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); }
+  catch(e){ toast('Could not save progress: browser storage is full or blocked','err'); }
+}
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',S.profile.theme);
+  document.documentElement.setAttribute('data-accent',S.profile.accent);
+  document.documentElement.setAttribute('data-fs',S.profile.fontSize);
+}
+function touchStreak(){
+  var t=today();
+  if(S.progress.lastActive===t) return;
+  S.progress.streak=(S.progress.lastActive===dayOffset(-1))?S.progress.streak+1:1;
+  S.progress.lastActive=t;
+}
+function dayBucket(d){
+  if(!S.progress.days[d]) S.progress.days[d]={min:0,acts:0};
+  return S.progress.days[d];
+}
+function logActivity(icon,text,points,lang){
+  S.progress.activities.unshift({icon:icon,text:text,at:Date.now()});
+  if(S.progress.activities.length>30) S.progress.activities.length=30;
+  dayBucket(today()).acts++;
+  if(points){S.progress.score+=points;}
+  if(lang && S.progress.langXP[lang]!==undefined) S.progress.langXP[lang]+=(points||5);
+  touchStreak(); save(); refreshShell();
+  if(currentPage()==='dashboard') renderDashboard();
+}
+function skillLevel(){
+  var s=S.progress.score;
+  if(s>=260) return 'Advanced';
+  if(s>=90) return 'Intermediate';
+  return 'Beginner';
+}
+function totalLessons(){var n=0;COURSES.forEach(function(c){c.modules.forEach(function(m){n+=m.lessons.length;});});return n;}
+function quizAvg(){
+  var q=S.progress.quizzes; if(!q.length) return 0;
+  var sum=0; q.forEach(function(x){sum+=pct(x.score,x.total);});
+  return Math.round(sum/q.length);
+}
+function hoursText(){
+  var m=S.progress.minutes;
+  return (m>=60)? (Math.floor(m/60)+'h '+(m%60)+'m') : (m+'m');
+}
+function refreshShell(){
+  $('topStreak').textContent=S.progress.streak;
+  $('sideStreak').textContent=S.progress.streak;
+  $('topScore').textContent=S.progress.score;
+  $('topAvatar').textContent=S.profile.avatar;
+  var acts=dayBucket(today()).acts, goal=S.profile.dailyGoal||3;
+  $('sideGoalBar').style.width=pct(acts,goal)+'%';
+  $('sideGoalText').textContent=acts+' of '+goal+' activities today';
+}
+
+/* ---------- 3. CONTENT DATA ---------- */
+var COURSES=[
+{id:'fundamentals',title:'Programming Fundamentals',level:'Beginner',lang:'JavaScript',icon:'🌱',
+ desc:'Variables, data types, conditions and loops explained from zero, with examples you can run.',
+ modules:[
+  {title:'Getting started',lessons:[
+   {id:'f1',title:'What a program really is',mins:8,body:[
+    'A program is an ordered list of instructions a computer follows exactly. The computer never guesses what you meant, so order and spelling matter.',
+    'Three things happen in almost every program: you take input, you process it, you produce output. Keep that triangle in mind when a problem feels confusing.',
+    'Start every new problem by writing the steps in plain language first. Code is just translation.'],
+    code:{lang:'JavaScript',src:'// input -> process -> output\nvar price = 250;      // input\nvar tax = price * 0.18; // process\nconsole.log(price + tax); // output'}},
+   {id:'f2',title:'Variables and data types',mins:10,body:[
+    'A variable is a labelled box in memory. The label is the name, the content is the value, and the type decides what operations make sense.',
+    'Common types: integer (42), floating point (3.14), string ("hello"), boolean (true or false).',
+    'Naming rule that saves hours of debugging: name the box after what it holds, not after how you feel. totalMarks beats x.'],
+    code:{lang:'JavaScript',src:'var name = "Aisha";     // string\nvar age = 19;            // number\nvar isEnrolled = true;   // boolean\nconsole.log(name, age, isEnrolled);\nconsole.log(typeof name, typeof age, typeof isEnrolled);'}}]},
+  {title:'Control flow',lessons:[
+   {id:'f3',title:'Conditions: if, else if, else',mins:9,body:[
+    'A condition asks a yes or no question and picks a path. The question must evaluate to a boolean.',
+    'The classic beginner trap: using = (assignment) where == or === (comparison) is needed.',
+    'Order matters. The first matching branch wins, so put the most specific condition first.'],
+    code:{lang:'JavaScript',src:'var marks = 76;\nif (marks >= 90) {\n  console.log("Grade A");\n} else if (marks >= 70) {\n  console.log("Grade B");\n} else {\n  console.log("Keep practising");\n}'}},
+   {id:'f4',title:'Loops: for, while, do-while',mins:12,body:[
+    'A loop repeats a block while a condition stays true. Every loop needs three parts: a start, a stop condition and a change that moves you towards stopping.',
+    'If the change is missing, the condition never turns false and you get an infinite loop.',
+    'Use for when you know the number of repetitions, while when you do not.'],
+    code:{lang:'JavaScript',src:'// print 1..5\nfor (var i = 1; i <= 5; i++) {\n  console.log(i);\n}\n\nvar n = 5, fact = 1;\nwhile (n > 1) { fact = fact * n; n--; }\nconsole.log("5! =", fact);'}}]}]},
+{id:'java-basics',title:'Java Programming',level:'Beginner',lang:'Java',icon:'☕',
+ desc:'From your first class to arrays and methods, the Java way: typed, structured and explicit.',
+ modules:[
+  {title:'Java essentials',lessons:[
+   {id:'j1',title:'Your first Java program',mins:10,body:[
+    'Every Java program lives inside a class, and execution starts at the main method with the exact signature public static void main(String[] args).',
+    'The file name must match the public class name. Hello.java must contain public class Hello.',
+    'Java is compiled first (javac) and then run (java), so many mistakes are caught before the program ever starts.'],
+    code:{lang:'Java',src:'public class Hello {\n    public static void main(String[] args) {\n        System.out.println("Hello, coder!");\n    }\n}\n\n// compile: javac Hello.java\n// run:     java Hello'}},
+   {id:'j2',title:'Data types and operators',mins:11,body:[
+    'Java has eight primitive types. For beginners the ones that matter are int, long, double, char and boolean, plus the String class.',
+    'Integer division surprises everyone once: 7 / 2 is 3, not 3.5. Cast one side to double to get 3.5.',
+    'The modulo operator % returns the remainder and is the key to even and odd checks, digit extraction and cycling through arrays.'],
+    code:{lang:'Java',src:'int a = 7, b = 2;\nSystem.out.println(a / b);              // 3\nSystem.out.println((double) a / b);     // 3.5\nSystem.out.println(a % b);              // 1\nchar grade = \'A\';\nboolean passed = true;\nSystem.out.println(grade + " " + passed);'}}]},
+  {title:'Structure your code',lessons:[
+   {id:'j3',title:'Arrays in Java',mins:12,body:[
+    'An array holds a fixed number of values of one type in continuous memory. Its size is set when it is created and cannot change.',
+    'Indexes run from 0 to length minus 1. Touching index length is the single most common beginner crash: ArrayIndexOutOfBoundsException.',
+    'Use arr.length (no brackets) for arrays and str.length() (with brackets) for strings.'],
+    code:{lang:'Java',src:'int[] marks = {72, 88, 65, 91};\nint total = 0;\nfor (int i = 0; i < marks.length; i++) {\n    total += marks[i];\n}\nSystem.out.println("Average: " + (total / (double) marks.length));'}},
+   {id:'j4',title:'Methods and parameters',mins:10,body:[
+    'A method is a named block of work. Writing one is how you stop repeating yourself and start testing pieces separately.',
+    'Signature order: modifier, return type, name, parameters. A method that returns nothing uses void.',
+    'Java passes arguments by value. Reassigning a parameter inside a method does not change the caller variable, but changing the contents of an object or array does.'],
+    code:{lang:'Java',src:'public class MathUtil {\n    static int square(int n) {\n        return n * n;\n    }\n    public static void main(String[] args) {\n        System.out.println(square(9)); // 81\n    }\n}'}}]}]},
+{id:'python-basics',title:'Python Programming',level:'Beginner',lang:'Python',icon:'🐍',
+ desc:'Readable, indentation-driven Python: lists, dicts, functions and clean loops.',
+ modules:[
+  {title:'Python basics',lessons:[
+   {id:'p1',title:'Syntax and indentation',mins:8,body:[
+    'Python uses indentation instead of braces. Four spaces is the convention and mixing tabs with spaces causes IndentationError.',
+    'No semicolons, no type declarations. A variable gets its type from the value you assign.',
+    'print() is your main debugging tool early on.'],
+    code:{lang:'Python',src:'name = "Rahul"\nage = 20\nif age >= 18:\n    print(name, "can vote")\nelse:\n    print(name, "is a minor")'}},
+   {id:'p2',title:'Lists, tuples and dictionaries',mins:12,body:[
+    'A list is ordered and changeable, a tuple is ordered and fixed, a dictionary stores key and value pairs.',
+    'Lists grow with append() and shrink with pop(). Negative indexes count from the end, so marks[-1] is the last item.',
+    'Dictionaries are the right tool when you need to look something up by name instead of by position.'],
+    code:{lang:'Python',src:'marks = [72, 88, 65]\nmarks.append(91)\nprint(marks[-1], len(marks))\n\nstudent = {"name": "Rahul", "year": 2}\nstudent["year"] = 3\nfor key, value in student.items():\n    print(key, "=", value)'}}]},
+  {title:'Doing more with less',lessons:[
+   {id:'p3',title:'Loops and comprehensions',mins:10,body:[
+    'for item in collection reads almost like English and avoids index mistakes completely.',
+    'range(start, stop, step) generates numbers, and stop is never included.',
+    'A list comprehension builds a new list in one line: [expression for item in list if condition].'],
+    code:{lang:'Python',src:'for i in range(1, 6):\n    print(i, end=" ")\nprint()\n\nnums = [4, 7, 10, 13]\nevens = [n for n in nums if n % 2 == 0]\nprint(evens)  # [4, 10]'}},
+   {id:'p4',title:'Functions and error handling',mins:11,body:[
+    'def defines a function. Default parameter values make functions flexible without overloading.',
+    'try and except catch errors so the program keeps control instead of crashing.',
+    'Catch the specific error you expect (ValueError, ZeroDivisionError), not a bare except, or you will hide real bugs.'],
+    code:{lang:'Python',src:'def divide(a, b=1):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return "Cannot divide by zero"\n\nprint(divide(10, 2))\nprint(divide(10, 0))'}}]}]},
+{id:'c-basics',title:'C Programming',level:'Beginner',lang:'C',icon:'🔧',
+ desc:'The language that teaches you what memory really is: pointers, arrays and manual control.',
+ modules:[
+  {title:'C foundations',lessons:[
+   {id:'c1',title:'Structure of a C program',mins:9,body:[
+    'A C program starts at main(). Everything you use must be declared first, usually by including a header such as stdio.h.',
+    'printf uses format specifiers: %d for int, %f for float, %c for char, %s for string. A mismatch prints garbage instead of crashing.',
+    'return 0 from main tells the operating system the program ended successfully.'],
+    code:{lang:'C',src:'#include <stdio.h>\n\nint main() {\n    int age = 20;\n    printf("Age is %d\\n", age);\n    return 0;\n}'}},
+   {id:'c2',title:'Pointers without fear',mins:14,body:[
+    'A pointer stores an address, not a value. & gives the address of a variable, * reads the value at an address.',
+    'Pointers are how C passes something by reference, for example so a function can change the caller variable.',
+    'Rule that prevents most crashes: never dereference a pointer you have not pointed at valid memory.'],
+    code:{lang:'C',src:'#include <stdio.h>\n\nvoid doubleIt(int *n) {\n    *n = *n * 2;\n}\n\nint main() {\n    int x = 21;\n    doubleIt(&x);\n    printf("%d\\n", x); // 42\n    return 0;\n}'}}]},
+  {title:'Working with data',lessons:[
+   {id:'c3',title:'Arrays and strings',mins:11,body:[
+    'In C a string is just a char array ending with the null character \\0. That terminator is why a 5 letter word needs 6 bytes.',
+    'C does not check array bounds for you. Writing past the end silently corrupts memory, which is far worse than an exception.',
+    'Use functions from string.h such as strlen and strcpy instead of hand-written loops once you understand them.'],
+    code:{lang:'C',src:'#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char name[6] = "Hello";\n    printf("%s has %lu chars\\n", name, strlen(name));\n    return 0;\n}'}},
+   {id:'c4',title:'Functions and scope',mins:9,body:[
+    'Declare a prototype above main so the compiler knows the function signature before it is used.',
+    'Variables declared inside a block live only in that block. Returning the address of a local variable is a classic bug.',
+    'Keep functions short and give them one job. Debugging 10 lines is easy, debugging 100 is not.'],
+    code:{lang:'C',src:'#include <stdio.h>\nint maxOf(int a, int b);\n\nint main() {\n    printf("%d\\n", maxOf(13, 7));\n    return 0;\n}\n\nint maxOf(int a, int b) {\n    return (a > b) ? a : b;\n}'}}]}]},
+{id:'cpp-basics',title:'C++ Programming',level:'Intermediate',lang:'C++',icon:'⚙️',
+ desc:'C with classes, references and the STL containers that make competitive coding fast.',
+ modules:[
+  {title:'Modern C++ basics',lessons:[
+   {id:'x1',title:'Streams, references and auto',mins:10,body:[
+    'cin and cout replace scanf and printf and are type safe, so format mismatches cannot happen.',
+    'A reference (int &r = x) is an alias for an existing variable. Passing by reference avoids copying and lets a function modify the original.',
+    'auto asks the compiler to infer the type, which keeps long iterator types readable.'],
+    code:{lang:'C++',src:'#include <iostream>\nusing namespace std;\n\nvoid addOne(int &n) { n++; }\n\nint main() {\n    int x = 41;\n    addOne(x);\n    cout << x << endl; // 42\n    return 0;\n}'}},
+   {id:'x2',title:'STL vector and map',mins:13,body:[
+    'vector is a resizable array with push_back, size and range-based for loops. It is the default container for interviews.',
+    'map keeps keys sorted, unordered_map is a hash table and is faster on average. Both give O(log n) or O(1) lookups.',
+    'Learn sort(v.begin(), v.end()) early. Most problems need sorted data at some point.'],
+    code:{lang:'C++',src:'#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> v = {5, 2, 9, 1};\n    sort(v.begin(), v.end());\n    for (int n : v) cout << n << " ";\n    cout << endl;\n\n    unordered_map<string,int> count;\n    count["java"]++;\n    cout << count["java"] << endl;\n}'}}]},
+  {title:'Objects in C++',lessons:[
+   {id:'x3',title:'Classes and constructors',mins:12,body:[
+    'A class bundles data with the functions that act on it. Members are private by default in a class, public in a struct.',
+    'A constructor runs automatically when an object is created and is the right place to set valid starting values.',
+    'Use an initializer list (: name(n)) instead of assigning inside the body. It is faster and works with const members.'],
+    code:{lang:'C++',src:'#include <iostream>\nusing namespace std;\n\nclass Student {\n    string name;\n    int marks;\npublic:\n    Student(string n, int m) : name(n), marks(m) {}\n    void show() { cout << name << ": " << marks << endl; }\n};\n\nint main() { Student s("Neha", 88); s.show(); }'}},
+   {id:'x4',title:'Complexity for beginners',mins:10,body:[
+    'Big O describes how work grows with input size, ignoring constants. O(1) is fixed, O(n) is one pass, O(n^2) is nested loops.',
+    'Nested loops over the same array are almost always the thing to remove first when a solution is too slow.',
+    'A hash map usually turns an O(n^2) search into O(n) by trading memory for speed.'],
+    code:{lang:'C++',src:'// O(n^2): compare every pair\nfor (int i = 0; i < n; i++)\n    for (int j = i+1; j < n; j++)\n        if (a[i] + a[j] == target) { /* found */ }\n\n// O(n): remember what we have seen\nunordered_map<int,int> seen;\nfor (int i = 0; i < n; i++) {\n    if (seen.count(target - a[i])) { /* found */ }\n    seen[a[i]] = i;\n}'}}]}]},
+{id:'dsa',title:'Data Structures & Algorithms',level:'Intermediate',lang:'Java',icon:'🧩',
+ desc:'Arrays, stacks, queues, linked lists, searching and sorting, with the trade-offs that matter.',
+ modules:[
+  {title:'Linear structures',lessons:[
+   {id:'d1',title:'Arrays and time complexity',mins:11,body:[
+    'An array gives O(1) access by index because the address is computed, not searched.',
+    'Insert and delete in the middle cost O(n) because everything after the position must shift.',
+    'Choose an array when you read a lot by index and rarely insert in the middle.'],
+    code:{lang:'Java',src:'// access O(1)\nint value = arr[3];\n\n// insert at index 1, shift right: O(n)\nfor (int i = n; i > 1; i--) arr[i] = arr[i-1];\narr[1] = 99;'}},
+   {id:'d2',title:'Stack and queue',mins:12,body:[
+    'A stack is last in, first out. Push and pop happen at the same end. Undo, back buttons and recursion all use stacks.',
+    'A queue is first in, first out. Enqueue at the rear, dequeue from the front. Print jobs and BFS use queues.',
+    'Both give O(1) insert and remove, which is why they beat arrays for these patterns.'],
+    code:{lang:'Java',src:'Deque<Integer> stack = new ArrayDeque<>();\nstack.push(10); stack.push(20);\nSystem.out.println(stack.pop()); // 20\n\nQueue<Integer> q = new LinkedList<>();\nq.add(1); q.add(2);\nSystem.out.println(q.poll()); // 1'}}]},
+  {title:'Search and sort',lessons:[
+   {id:'d3',title:'Linear vs binary search',mins:10,body:[
+    'Linear search checks each element: O(n), works on any list.',
+    'Binary search halves the range each step: O(log n), but the data must be sorted first.',
+    'Compute mid as low + (high - low) / 2 to avoid integer overflow on large inputs.'],
+    code:{lang:'Java',src:'int binarySearch(int[] a, int target) {\n    int low = 0, high = a.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == target) return mid;\n        if (a[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}'}},
+   {id:'d4',title:'Sorting basics',mins:13,body:[
+    'Bubble sort repeatedly swaps neighbours: simple, O(n^2), good only for learning.',
+    'Selection sort picks the smallest remaining element each pass: also O(n^2) but makes fewer swaps.',
+    'Real code uses the library sort (merge or quick sort based, O(n log n)). Know the simple ones to understand the fast ones.'],
+    code:{lang:'Java',src:'for (int i = 0; i < n - 1; i++) {\n    boolean swapped = false;\n    for (int j = 0; j < n - 1 - i; j++) {\n        if (a[j] > a[j+1]) {\n            int t = a[j]; a[j] = a[j+1]; a[j+1] = t;\n            swapped = true;\n        }\n    }\n    if (!swapped) break; // already sorted\n}'}}]}]},
+{id:'oop',title:'Object-Oriented Programming',level:'Intermediate',lang:'Java',icon:'🏛️',
+ desc:'The four pillars with real examples: encapsulation, inheritance, polymorphism, abstraction.',
+ modules:[
+  {title:'Core pillars',lessons:[
+   {id:'o1',title:'Classes, objects and encapsulation',mins:12,body:[
+    'A class is a blueprint, an object is one built thing. Student is the class, "Neha with 88 marks" is the object.',
+    'Encapsulation means keeping fields private and exposing controlled getters and setters, so an object cannot be put into an invalid state.',
+    'Validate inside the setter. That is the whole point of hiding the field.'],
+    code:{lang:'Java',src:'public class Student {\n    private int marks;\n    public void setMarks(int m) {\n        if (m < 0 || m > 100) throw new IllegalArgumentException("0-100 only");\n        this.marks = m;\n    }\n    public int getMarks() { return marks; }\n}'}},
+   {id:'o2',title:'Inheritance and polymorphism',mins:13,body:[
+    'Inheritance shares behaviour: a Dog is an Animal and reuses its code with extends.',
+    'Polymorphism lets one reference type run different implementations at runtime, chosen by the real object.',
+    'Overriding replaces a parent method with the same signature. Overloading is a different thing: same name, different parameters, decided at compile time.'],
+    code:{lang:'Java',src:'class Animal { void speak() { System.out.println("..."); } }\nclass Dog extends Animal { @Override void speak() { System.out.println("Woof"); } }\nclass Cat extends Animal { @Override void speak() { System.out.println("Meow"); } }\n\nAnimal a = new Dog();\na.speak(); // Woof - decided at runtime'}}]},
+  {title:'Design in practice',lessons:[
+   {id:'o3',title:'Abstraction and interfaces',mins:11,body:[
+    'An abstract class can hold shared code plus unimplemented methods. An interface is a pure contract (plus default methods since Java 8).',
+    'A class extends one class but can implement many interfaces, which is how Java handles multiple inheritance safely.',
+    'Program to the interface, not the implementation: List<String> names = new ArrayList<>();'],
+    code:{lang:'Java',src:'interface Payable { double pay(); }\n\nclass Intern implements Payable {\n    public double pay() { return 15000; }\n}\nclass Engineer implements Payable {\n    public double pay() { return 90000; }\n}\n\nPayable p = new Engineer();\nSystem.out.println(p.pay());'}},
+   {id:'o4',title:'Constructors, static and this',mins:10,body:[
+    'A constructor has the class name and no return type. If you write none, Java supplies an empty default one.',
+    'static belongs to the class, not to any object. A static counter shared by all objects is the classic example.',
+    'this refers to the current object and resolves the common name clash between a field and a parameter.'],
+    code:{lang:'Java',src:'public class Counter {\n    private static int created = 0;\n    private String name;\n    public Counter(String name) {\n        this.name = name;\n        created++;\n    }\n    public static int getCreated() { return created; }\n}'}}]}]},{id:'problem-solving',title:'Problem Solving',level:'Advanced',lang:'JavaScript',icon:'🧠',
+ desc:'A repeatable method for attacking any problem, plus the patterns that solve most of them.',
+ modules:[
+  {title:'A method that works',lessons:[
+   {id:'s1',title:'Understand before you code',mins:9,body:[
+    'Restate the problem in your own words and write down the inputs, the outputs and the constraints. Half of all wrong solutions come from solving the wrong problem.',
+    'Work one small example by hand on paper. The steps your hand takes are the algorithm.',
+    'Name the edge cases up front: empty input, one element, duplicates, negatives, the largest allowed size.'],
+    code:{lang:'JavaScript',src:'// Template: understand -> example -> brute force -> improve\n// Problem: return the two numbers that add up to a target.\n// Input:  nums = [2,7,11,15], target = 9\n// Output: [2,7]\n// Edge:   no pair exists -> return []'}},
+   {id:'s2',title:'Brute force first, then optimise',mins:11,body:[
+    'A working slow solution beats a perfect idea you never finish. Write the obvious nested-loop version, confirm it is correct, then attack the cost.',
+    'Ask one question to optimise: what am I recomputing that I could remember? A hash map or sorting is usually the answer.',
+    'Measure improvement in Big O, not in feelings. Going from O(n^2) to O(n) is the win, shaving one line is not.'],
+    code:{lang:'JavaScript',src:'// O(n): remember complements in a map\nfunction twoSum(nums, target){\n  var seen = {};\n  for (var i = 0; i < nums.length; i++){\n    var need = target - nums[i];\n    if (seen[need] !== undefined) return [need, nums[i]];\n    seen[nums[i]] = i;\n  }\n  return [];\n}\nconsole.log(twoSum([2,7,11,15], 9));'}}]},
+  {title:'Patterns to recognise',lessons:[
+   {id:'s3',title:'Two pointers and sliding window',mins:12,body:[
+    'Two pointers walk a sorted array from both ends, moving the one that helps. It turns many O(n^2) searches into O(n).',
+    'A sliding window keeps a running range and slides it instead of recomputing, ideal for "longest" or "sum of subarray" questions.',
+    'The signal for these patterns: the array is sorted, or the question asks about a contiguous run.'],
+    code:{lang:'JavaScript',src:'// longest run with sum <= k (sliding window)\nfunction longest(nums, k){\n  var sum = 0, left = 0, best = 0;\n  for (var right = 0; right < nums.length; right++){\n    sum += nums[right];\n    while (sum > k){ sum -= nums[left]; left++; }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\nconsole.log(longest([1,2,1,0,3], 4));'}},
+   {id:'s4',title:'Recursion and base cases',mins:12,body:[
+    'A recursive function calls itself on a smaller input and must have a base case that stops. No base case means a stack overflow.',
+    'Trust the recursion: assume the smaller call is correct, then combine its result. This is the hardest and most useful mental jump.',
+    'When recursion repeats work (like naive Fibonacci), remember results in a cache. That is the start of dynamic programming.'],
+    code:{lang:'JavaScript',src:'function fib(n, memo){\n  memo = memo || {};\n  if (n < 2) return n;          // base case\n  if (memo[n]) return memo[n];  // reuse\n  memo[n] = fib(n-1, memo) + fib(n-2, memo);\n  return memo[n];\n}\nconsole.log(fib(10)); // 55'}}]}]}
+];
+
+var CHALLENGES=[
+{id:'ch1',level:'Beginner',title:'Sum of two numbers',points:10,
+ desc:'Read two integers and print their sum. The gentle warm-up that checks input, process and output.',
+ io:[{in:'5 7',out:'12'},{in:'-3 10',out:'7'}],
+ hints:['Addition is a single operator.','Store both numbers, then print the result of adding them.'],
+ solution:{lang:'JavaScript',src:'function solve(a, b){ return a + b; }\nconsole.log(solve(5, 7)); // 12'},
+ explain:'Nothing tricky here: the point is the input-process-output triangle. Read a and b, compute a+b, print it.'},
+{id:'ch2',level:'Beginner',title:'Even or odd',points:10,
+ desc:'Print "Even" if a number is divisible by 2, otherwise "Odd".',
+ io:[{in:'8',out:'Even'},{in:'15',out:'Odd'}],
+ hints:['The modulo operator % gives the remainder.','A number is even when number % 2 equals 0.'],
+ solution:{lang:'JavaScript',src:'function parity(n){ return n % 2 === 0 ? "Even" : "Odd"; }\nconsole.log(parity(8));  // Even\nconsole.log(parity(15)); // Odd'},
+ explain:'Even numbers leave remainder 0 when divided by 2. The ternary a ? b : c is a compact if-else.'},
+{id:'ch3',level:'Beginner',title:'Largest of three',points:15,
+ desc:'Given three numbers, print the largest one.',
+ io:[{in:'4 9 7',out:'9'},{in:'12 3 12',out:'12'}],
+ hints:['Compare two at a time.','Math.max can take several arguments.'],
+ solution:{lang:'JavaScript',src:'function largest(a, b, c){ return Math.max(a, b, c); }\nconsole.log(largest(4, 9, 7)); // 9'},
+ explain:'Either chain comparisons with if, or use the built-in Math.max. Handle ties by returning either equal value.'},
+{id:'ch4',level:'Beginner',title:'Reverse a string',points:15,
+ desc:'Print the characters of a word in reverse order.',
+ io:[{in:'hello',out:'olleh'},{in:'java',out:'avaj'}],
+ hints:['Walk from the last index to the first.','Or split into characters, reverse, join back.'],
+ solution:{lang:'JavaScript',src:'function reverse(s){ return s.split("").reverse().join(""); }\nconsole.log(reverse("hello")); // olleh'},
+ explain:'The manual way is a loop from length-1 down to 0 building a new string. The library way splits to an array, reverses, and joins.'},
+{id:'ch5',level:'Intermediate',title:'Count vowels',points:20,
+ desc:'Count how many vowels (a, e, i, o, u) appear in a string, ignoring case.',
+ io:[{in:'Education',out:'5'},{in:'rhythm',out:'0'}],
+ hints:['Lowercase the string first so you compare once.','Keep a set of vowels and a running counter.'],
+ solution:{lang:'JavaScript',src:'function countVowels(s){\n  var vowels = "aeiou", count = 0;\n  s = s.toLowerCase();\n  for (var i = 0; i < s.length; i++){\n    if (vowels.indexOf(s[i]) !== -1) count++;\n  }\n  return count;\n}\nconsole.log(countVowels("Education")); // 5'},
+ explain:'Normalise case, then test each character for membership in the vowel set. indexOf returns -1 when not found.'},
+{id:'ch6',level:'Intermediate',title:'FizzBuzz',points:20,
+ desc:'Print 1 to n. For multiples of 3 print Fizz, of 5 print Buzz, of both print FizzBuzz.',
+ io:[{in:'5',out:'1 2 Fizz 4 Buzz'}],
+ hints:['Check the both case (15) first.','Build the output with a loop and conditions.'],
+ solution:{lang:'JavaScript',src:'function fizzbuzz(n){\n  var out = [];\n  for (var i = 1; i <= n; i++){\n    if (i % 15 === 0) out.push("FizzBuzz");\n    else if (i % 3 === 0) out.push("Fizz");\n    else if (i % 5 === 0) out.push("Buzz");\n    else out.push(i);\n  }\n  return out.join(" ");\n}\nconsole.log(fizzbuzz(5));'},
+ explain:'Order matters: test divisibility by 15 before 3 and 5, otherwise the combined case never fires.'},
+{id:'ch7',level:'Intermediate',title:'Palindrome check',points:25,
+ desc:'Decide whether a word reads the same forwards and backwards.',
+ io:[{in:'level',out:'true'},{in:'coder',out:'false'}],
+ hints:['Two pointers from both ends.','Compare characters while moving inward.'],
+ solution:{lang:'JavaScript',src:'function isPalindrome(s){\n  var i = 0, j = s.length - 1;\n  while (i < j){\n    if (s[i] !== s[j]) return false;\n    i++; j--;\n  }\n  return true;\n}\nconsole.log(isPalindrome("level")); // true'},
+ explain:'Walk one pointer from the start and one from the end. Any mismatch means not a palindrome. This is O(n) and uses no extra memory.'},
+{id:'ch8',level:'Advanced',title:'Two Sum',points:30,
+ desc:'Return the two values from an array that add up to a target.',
+ io:[{in:'[2,7,11,15], 9',out:'[2,7]'}],
+ hints:['The brute force is two nested loops, O(n^2).','Remember each number in a map and look for target minus current, O(n).'],
+ solution:{lang:'JavaScript',src:'function twoSum(nums, target){\n  var seen = {};\n  for (var i = 0; i < nums.length; i++){\n    var need = target - nums[i];\n    if (seen[need] !== undefined) return [need, nums[i]];\n    seen[nums[i]] = i;\n  }\n  return [];\n}\nconsole.log(twoSum([2,7,11,15], 9));'},
+ explain:'The map trick trades memory for speed: for each number, check if its complement was already seen. One pass, O(n).'},
+{id:'ch9',level:'Advanced',title:'Factorial (recursive)',points:30,
+ desc:'Compute n! using recursion, with a correct base case.',
+ io:[{in:'5',out:'120'},{in:'0',out:'1'}],
+ hints:['The base case is 0! = 1.','n! = n times (n-1)!'],
+ solution:{lang:'JavaScript',src:'function fact(n){\n  if (n <= 1) return 1;   // base case\n  return n * fact(n - 1); // recursive step\n}\nconsole.log(fact(5)); // 120'},
+ explain:'Every recursion needs a base case to stop. Here 0 and 1 return 1, and each call multiplies n by the factorial of n-1.'}
+];
+
+var QUIZZES={
+ Fundamentals:[
+  {q:'What does a variable store?',opts:['A fixed number only','A labelled value in memory','A loop','A function name'],a:1,e:'A variable is a named box in memory holding a value that can change.'},
+  {q:'Which operator checks equality of value in JavaScript (strict)?',opts:['=','==','===','=>'],a:2,e:'=== compares value and type without coercion. A single = assigns.'},
+  {q:'What causes an infinite loop?',opts:['A missing semicolon','A condition that never becomes false','Too many variables','Using a function'],a:1,e:'If the loop condition never turns false, the loop never stops.'},
+  {q:'What is the output type of 7 > 3?',opts:['number','string','boolean','array'],a:2,e:'Comparisons evaluate to a boolean: true or false.'}],
+ Java:[
+  {q:'Where does a Java program start running?',opts:['The first line of the file','The main method','The first class','The constructor'],a:1,e:'Execution begins at public static void main(String[] args).'},
+  {q:'What is 7 / 2 in Java (both int)?',opts:['3.5','3','4','Error'],a:1,e:'Integer division drops the fraction, giving 3. Cast to double for 3.5.'},
+  {q:'Valid array index range for length 5?',opts:['0 to 5','1 to 5','0 to 4','1 to 4'],a:2,e:'Indexes run 0 to length-1. Index 5 throws ArrayIndexOutOfBoundsException.'},
+  {q:'Which keyword means "no return value"?',opts:['null','empty','void','none'],a:2,e:'void marks a method that returns nothing.'}],
+ Python:[
+  {q:'How does Python mark a code block?',opts:['Curly braces','Indentation','Semicolons','Parentheses'],a:1,e:'Python uses indentation, conventionally four spaces.'},
+  {q:'What does marks[-1] return?',opts:['An error','The first item','The last item','The length'],a:2,e:'Negative indexes count from the end, so -1 is the last item.'},
+  {q:'range(1, 5) produces:',opts:['1 2 3 4 5','1 2 3 4','0 1 2 3 4','1 5'],a:1,e:'The stop value is excluded, so you get 1,2,3,4.'},
+  {q:'Which catches a specific error?',opts:['except:','except ValueError:','catch(e)','error ValueError'],a:1,e:'except ValueError catches only that error, which is safer than a bare except.'}],
+ DSA:[
+  {q:'Access by index in an array is:',opts:['O(n)','O(log n)','O(1)','O(n^2)'],a:2,e:'The address is computed directly, so access is constant time.'},
+  {q:'A stack follows which order?',opts:['FIFO','LIFO','Sorted','Random'],a:1,e:'Last in, first out. The most recently pushed item pops first.'},
+  {q:'Binary search requires the data to be:',opts:['Reversed','Sorted','Unique','Numeric'],a:1,e:'Binary search only works on sorted data, giving O(log n).'},
+  {q:'Bubble sort worst-case time is:',opts:['O(n)','O(log n)','O(n log n)','O(n^2)'],a:3,e:'Nested passes over the array make it O(n^2).'}],
+ OOP:[
+  {q:'Keeping fields private with getters/setters is:',opts:['Inheritance','Encapsulation','Polymorphism','Recursion'],a:1,e:'Encapsulation hides internal state behind controlled access.'},
+  {q:'One reference running different implementations is:',opts:['Abstraction','Overloading','Polymorphism','Encapsulation'],a:2,e:'Polymorphism picks the real object\'s method at runtime.'},
+  {q:'A class can implement how many interfaces in Java?',opts:['Only one','Exactly two','Many','None'],a:2,e:'A class extends one class but can implement many interfaces.'},
+  {q:'static members belong to:',opts:['Each object','The class itself','The main method','The constructor'],a:1,e:'static is shared across all objects and belongs to the class.'}]
+};
+
+var ERRORS=[
+ {name:'Missing semicolon',langs:'C, C++, Java',sym:'"; expected" or "error: expected \';\'"',
+  cause:'A statement did not end where the compiler expected it to.',
+  fix:'Add the semicolon at the end of the flagged line, and check the line just above it too.',
+  code:'int x = 5   // ← missing ;\nint y = 10;'},
+ {name:'Array index out of bounds',langs:'Java, C++, Python',sym:'ArrayIndexOutOfBoundsException / IndexError',
+  cause:'You read or wrote an index that does not exist, usually index == length.',
+  fix:'Loop while i < length, not i <= length. Remember indexes stop at length - 1.',
+  code:'int[] a = {1,2,3};\nfor (int i = 0; i <= a.length; i++) // ← use <\n    System.out.println(a[i]);'},
+ {name:'Null reference',langs:'Java, C#, JavaScript',sym:'NullPointerException / "cannot read property of null"',
+  cause:'You used a variable that points to nothing.',
+  fix:'Initialise the object before use, or check for null first.',
+  code:'String s = null;\nSystem.out.println(s.length()); // ← s is null'},
+ {name:'Type mismatch',langs:'Java, C++',sym:'"incompatible types" / "cannot convert"',
+  cause:'You assigned a value to a variable of a type that cannot hold it.',
+  fix:'Convert explicitly or use the right type. Integer.parseInt for String to int.',
+  code:'int n = "42";          // ← String to int\nint ok = Integer.parseInt("42");'},
+ {name:'Assignment used as condition',langs:'C, C++, Java',sym:'Warning, or a loop that always runs',
+  cause:'You wrote = (assign) where == (compare) was meant.',
+  fix:'Use == inside conditions. Many compilers warn when you assign in an if.',
+  code:'if (x = 5) { }  // ← always true\nif (x == 5) { } // compare'},
+ {name:'Infinite loop',langs:'All',sym:'Program hangs, never prints a result',
+  cause:'The loop condition never becomes false because nothing moves it.',
+  fix:'Make sure the loop variable changes towards the stop condition inside the loop.',
+  code:'int i = 0;\nwhile (i < 5) {\n    System.out.println(i); // ← i never changes\n}'},
+ {name:'Division by zero',langs:'Java, C++, Python',sym:'ArithmeticException / ZeroDivisionError',
+  cause:'You divided by a variable whose value was zero.',
+  fix:'Check the divisor is not zero before dividing.',
+  code:'int a = 10, b = 0;\nint c = a / b; // ← b is zero'},
+ {name:'IndentationError',langs:'Python',sym:'"unexpected indent" / "expected an indented block"',
+  cause:'Spaces and tabs are mixed, or a block body is not indented.',
+  fix:'Use four spaces consistently. Never mix tabs and spaces in one file.',
+  code:'def greet():\nprint("hi")  # ← must be indented'},
+ {name:'Uninitialised variable',langs:'C, C++',sym:'Garbage values or unpredictable output',
+  cause:'A variable was declared but never given a starting value.',
+  fix:'Always initialise variables when you declare them.',
+  code:'int sum;        // ← garbage value\nfor (...) sum += a[i]; // starts from junk'}
+];
+
+/* ---------- 4. ROUTER ---------- */
+var PAGES=['dashboard','tutor','playground','debug','academy','challenges','dsa','quizzes','progress','settings'];
+var _rendered={};
+function currentPage(){var h=location.hash.replace('#/','');return PAGES.indexOf(h)>=0?h:'dashboard';}
+function go(page){location.hash='#/'+page;}
+function route(){
+  var page=currentPage();
+  PAGES.forEach(function(p){
+    var v=$('view-'+p); if(v) v.classList.toggle('active',p===page);
+  });
+  document.querySelectorAll('#nav a').forEach(function(a){
+    a.classList.toggle('active',a.getAttribute('data-page')===page);
+  });
+  var render={dashboard:renderDashboard,academy:renderAcademy,challenges:renderChallenges,
+    dsa:renderDSA,quizzes:renderQuizzes,progress:renderProgress,settings:renderSettings};
+  if(render[page]) render[page]();
+  if(page==='tutor' && !_rendered.tutor){initTutor();_rendered.tutor=true;}
+  if(page==='playground' && !_rendered.playground){initPlayground();_rendered.playground=true;}
+  if(page==='debug' && !_rendered.debug){initDebug();_rendered.debug=true;}
+  closeSidebar();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- 5. DASHBOARD ---------- */
+function renderDashboard(){
+  var solved=S.progress.solved.length, hrs=hoursText(), lvl=skillLevel();
+  var lessonsDone=S.progress.lessons.length, lessonsAll=totalLessons();
+  var week=lastSevenDays();
+  var maxMin=Math.max(30,Math.max.apply(null,week.map(function(w){return w.min;})));
+  var weekBars=week.map(function(w){
+    var h=Math.round(w.min/maxMin*100);
+    return '<div class="d"><i style="height:'+h+'%"></i><span>'+w.label+'</span></div>';
+  }).join('');
+  var recActs=S.progress.activities.slice(0,6);
+  var actHtml=recActs.length?recActs.map(function(a){
+    return '<div class="list-row"><span>'+a.icon+'</span><span style="flex:1">'+esc(a.text)+'</span><span class="dim small">'+timeAgo(a.at)+'</span></div>';
+  }).join(''):'<div class="empty"><span class="ico">🗒️</span>No activity yet. Finish a lesson or solve a challenge to see it here.</div>';
+
+  var nextLesson=findNextLesson();
+  var recommended=COURSES.filter(function(c){return c.lang===S.profile.language||c.level==='Beginner';}).slice(0,3);
+  var recHtml=recommended.map(function(c){
+    return '<div class="course"><div class="ic">'+c.icon+'</div><h4>'+esc(c.title)+'</h4>'+
+      '<span class="tag '+levelTag(c.level)+'">'+c.level+'</span>'+
+      '<p>'+esc(c.desc)+'</p>'+
+      '<a class="btn sm" href="#/academy" data-open-course="'+c.id+'">Open course →</a></div>';
+  }).join('');
+
+  var goalDone=dayBucket(today()).acts, goalTarget=S.profile.dailyGoal||3;
+
+  $('view-dashboard').innerHTML=
+  '<div class="page-head"><h1>Welcome back, '+esc(S.profile.name)+' 👋</h1>'+
+  '<p>'+greeting()+' You are at <b>'+lvl+'</b> level. '+(nextLesson?'Pick up where you left off below.':'Start your first lesson to build momentum.')+'</p></div>'+
+
+  '<div class="grid g4" style="margin-bottom:16px">'+
+    statCard('✅','Problems solved',solved,'+'+recentSolved()+' this week')+
+    statCard('🔥','Learning streak',S.progress.streak+' days',S.progress.streak>0?'Keep it alive today':'Start today')+
+    statCard('⏱','Learning time',hrs,'across all modules')+
+    statCard('📈','Skill level',lvl,S.progress.score+' XP points')+
+  '</div>'+
+
+  '<div class="split" style="margin-bottom:16px">'+
+    '<div class="card"><h3>📊 Weekly progress <small>minutes learned per day</small></h3>'+
+      '<div class="week">'+weekBars+'</div>'+
+      '<div class="small dim" style="margin-top:10px">Total this week: '+week.reduce(function(s,w){return s+w.min;},0)+' minutes over '+week.filter(function(w){return w.min>0;}).length+' active days.</div>'+
+    '</div>'+
+    '<div class="card"><h3>🎯 Daily coding goal</h3>'+
+      '<div style="display:flex;align-items:center;gap:16px">'+ring(pct(goalDone,goalTarget))+
+      '<div><div style="font-size:21px;font-weight:700">'+goalDone+' / '+goalTarget+'</div>'+
+      '<div class="small muted">activities today</div>'+
+      (goalDone>=goalTarget?'<div class="tag b" style="margin-top:8px">Goal reached 🎉</div>':'<div class="small dim" style="margin-top:8px">'+(goalTarget-goalDone)+' more to hit your goal</div>')+
+      '</div></div>'+
+      '<div style="margin-top:14px"><div class="small muted" style="margin-bottom:6px">Course completion</div>'+
+      '<div class="bar"><i style="width:'+pct(lessonsDone,lessonsAll)+'%"></i></div>'+
+      '<div class="small dim" style="margin-top:6px">'+lessonsDone+' of '+lessonsAll+' lessons completed</div></div>'+
+    '</div>'+
+  '</div>'+
+
+  '<div class="split" style="margin-bottom:16px">'+
+    '<div class="card"><h3>▶️ Continue learning</h3>'+
+      (nextLesson?
+        '<div class="course" style="flex-direction:row;align-items:center">'+
+        '<div class="ic">'+nextLesson.courseIcon+'</div>'+
+        '<div style="flex:1"><h4>'+esc(nextLesson.title)+'</h4>'+
+        '<div class="small dim">'+esc(nextLesson.courseTitle)+' · '+nextLesson.mins+' min</div></div>'+
+        '<a class="btn sm" href="#/academy" data-open-lesson="'+nextLesson.courseId+'|'+nextLesson.id+'">Resume →</a></div>'
+        :'<div class="empty"><span class="ico">🚀</span>All caught up. Browse the Academy for your next course.</div>')+
+      '<div style="margin-top:14px"><div class="small muted" style="margin-bottom:8px">Quick access</div>'+
+      '<div style="display:flex;gap:9px;flex-wrap:wrap">'+
+      '<a class="btn ghost sm" href="#/tutor">🤖 Ask the tutor</a>'+
+      '<a class="btn ghost sm" href="#/playground">⌨️ Playground</a>'+
+      '<a class="btn ghost sm" href="#/challenges">🏆 Challenges</a>'+
+      '<a class="btn ghost sm" href="#/quizzes">📝 Quiz</a>'+
+      '<a class="btn ghost sm" href="#/dsa">🧩 Visualizer</a></div></div>'+
+    '</div>'+
+    '<div class="card"><h3>🕒 Recent activity</h3>'+actHtml+'</div>'+
+  '</div>'+
+
+  '<div class="card"><h3>✨ Recommended for you <small>based on '+esc(S.profile.language)+'</small></h3>'+
+    '<div class="grid g3">'+recHtml+'</div></div>';
+
+  // animate rings/bars already inline; wire course buttons
+  document.querySelectorAll('[data-open-course]').forEach(function(b){
+    b.onclick=function(e){e.preventDefault();openCourse(b.getAttribute('data-open-course'));go('academy');};
+  });
+  document.querySelectorAll('[data-open-lesson]').forEach(function(b){
+    b.onclick=function(e){e.preventDefault();var parts=b.getAttribute('data-open-lesson').split('|');openCourse(parts[0]);go('academy');setTimeout(function(){openLesson(parts[0],parts[1]);},60);};
+  });
+  refreshShell();
+}
+function statCard(icon,label,val,sub){
+  return '<div class="stat"><div class="lbl">'+icon+' '+label+'</div>'+
+    '<div class="val">'+val+'</div><div class="sub">'+sub+'</div></div>';
+}
+function ring(p){
+  var r=34,c=2*Math.PI*r,off=c-(p/100)*c;
+  return '<svg class="progress-ring" width="86" height="86">'+
+    '<circle class="ring-bg" cx="43" cy="43" r="'+r+'"></circle>'+
+    '<circle class="ring-fg" cx="43" cy="43" r="'+r+'" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"></circle>'+
+    '</svg>';
+}
+function greeting(){var h=new Date().getHours();return h<12?'Good morning.':h<17?'Good afternoon.':'Good evening.';}
+function levelTag(l){return l==='Beginner'?'b':l==='Intermediate'?'i':'a';}
+function lastSevenDays(){
+  var out=[],names=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  for(var i=6;i>=0;i--){
+    var d=dayOffset(-i),b=S.progress.days[d]||{min:0,acts:0};
+    out.push({label:names[new Date(d).getDay()],min:b.min,day:d});
+  }
+  return out;
+}
+function recentSolved(){
+  var n=0;S.progress.activities.forEach(function(a){if(a.icon==='🏆'&&Date.now()-a.at<7*86400000)n++;});return n;
+}
+function timeAgo(t){
+  var s=Math.floor((Date.now()-t)/1000);
+  if(s<60)return 'just now';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function findNextLesson(){
+  for(var i=0;i<COURSES.length;i++){
+    var c=COURSES[i];
+    for(var m=0;m<c.modules.length;m++){
+      var ls=c.modules[m].lessons;
+      for(var l=0;l<ls.length;l++){
+        if(S.progress.lessons.indexOf(ls[l].id)<0)
+          return {courseId:c.id,courseTitle:c.title,courseIcon:c.icon,id:ls[l].id,title:ls[l].title,mins:ls[l].mins};
+      }
+    }
+  }
+  return null;
+}
+
+/* ---------- 6. AI TUTOR ---------- */
+var KB=[
+ {k:['for loop','loop','while','iterate','repeat'],a:'A loop repeats a block of code. Three parts keep it safe: a start value, a stop condition, and a step that moves towards stopping.|Use <b>for</b> when you know how many times; use <b>while</b> when you stop on a condition.|If nothing changes the loop variable you get an infinite loop.',c:{lang:'Java',src:'for (int i = 1; i <= 5; i++) {\n    System.out.println(i);\n}'}},
+ {k:['array','index','out of bounds','list'],a:'An array stores many values of one type. Indexes start at 0 and end at length minus 1.|Reading index == length is the number one beginner crash.|Loop with i < length, never i <= length.',c:{lang:'Java',src:'int[] a = {10, 20, 30};\nfor (int i = 0; i < a.length; i++)\n    System.out.println(a[i]);'}},
+ {k:['function','method','parameter','return'],a:'A function is a named block of work you can reuse. It takes inputs (parameters) and can give back a result with return.|Writing functions is how you stop repeating code and test pieces separately.|A function that returns nothing uses void.',c:{lang:'Java',src:'static int square(int n) {\n    return n * n;\n}\n// call it\nSystem.out.println(square(6)); // 36'}},
+ {k:['recursion','recursive','base case','factorial'],a:'Recursion is a function calling itself on a smaller input. It must have a base case that stops, or it overflows the stack.|Trust the smaller call to be correct, then combine the result.',c:{lang:'Python',src:'def fact(n):\n    if n <= 1:      # base case\n        return 1\n    return n * fact(n - 1)\nprint(fact(5))  # 120'}},
+ {k:['class','object','oop','encapsulation'],a:'A class is a blueprint; an object is one thing built from it.|Keep fields private and expose getters/setters so an object can never hold invalid data. That is encapsulation.',c:{lang:'Java',src:'class Student {\n    private int marks;\n    public void setMarks(int m){ this.marks = m; }\n    public int getMarks(){ return marks; }\n}'}},
+ {k:['pointer','reference','memory','address'],a:'A pointer stores a memory address, not a value. & takes an address, * reads the value there.|Never dereference a pointer you have not pointed at valid memory.',c:{lang:'C',src:'int x = 10;\nint *p = &x;   // p holds address of x\nprintf("%d", *p); // 10'}},
+ {k:['binary search','search','sorted'],a:'Binary search halves the range each step, giving O(log n), but the data must be sorted first.|Compute mid as low + (high-low)/2 to avoid overflow.',c:{lang:'Java',src:'int mid = low + (high - low) / 2;\nif (a[mid] == target) return mid;\nif (a[mid] < target) low = mid + 1;\nelse high = mid - 1;'}},
+ {k:['sort','bubble','sorting','order'],a:'Bubble sort swaps neighbours repeatedly, O(n^2), good only for learning. Real code uses the library sort, O(n log n).|Understand the simple ones to appreciate the fast ones.',c:{lang:'Java',src:'for (int i = 0; i < n-1; i++)\n  for (int j = 0; j < n-1-i; j++)\n    if (a[j] > a[j+1]) { int t=a[j]; a[j]=a[j+1]; a[j+1]=t; }'}},
+ {k:['string','reverse','palindrome','char'],a:'A string is a sequence of characters. To reverse it, walk from the last index to the first, or use built-in helpers.|For a palindrome, compare characters from both ends moving inward.',c:{lang:'JavaScript',src:'function reverse(s){ return s.split("").reverse().join(""); }\nconsole.log(reverse("hello")); // olleh'}},
+ {k:['null','nullpointer','undefined'],a:'A null reference means a variable points to nothing. Using it throws NullPointerException (Java) or a type error (JS).|Initialise the object before use, or check for null first.',c:{lang:'Java',src:'String s = getName();\nif (s != null) System.out.println(s.length());'}}
+];
+function tutorReply(text){
+  var q=text.toLowerCase(),best=null,bestScore=0;
+  KB.forEach(function(item){
+    var score=0;item.k.forEach(function(kw){if(q.indexOf(kw)>=0)score+=kw.length;});
+    if(score>bestScore){bestScore=score;best=item;}
+  });
+  var hing=S.profile.hinglish;
+  if(!best){
+    return {text:(hing?
+      'Main abhi offline demo mode mein hoon, so main sirf common topics par madad kar sakta hoon: loops, arrays, functions, recursion, OOP, pointers, searching, sorting, strings aur null errors. In mein se kuch poochho, ya thoda detail do.'
+      :'I am in offline demo mode, so I answer common topics best: loops, arrays, functions, recursion, OOP, pointers, searching, sorting, strings and null errors. Ask about one of those, or add a little more detail.'),code:null};
+  }
+  var parts=best.a.split('|');
+  var intro=hing?'Chalo step by step samajhte hain 👇':'Let us build the idea step by step 👇';
+  var body=parts.map(function(p,i){return '<p><b>'+(i+1)+'.</b> '+p+'</p>';}).join('');
+  var guide=hing?'<p class="small dim">Ab isko khud try karo Playground mein, phir poochho agar atak jao.</p>'
+                :'<p class="small dim">Now try it yourself in the Playground, then ask again if you get stuck.</p>';
+  return {text:'<p>'+intro+'</p>'+body+guide,code:best.c};
+}
+function initTutor(){
+  renderSuggestions();
+  renderChat();
+  renderHintPicker();
+  $('chatSend').onclick=sendChat;
+  $('chatInput').addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}
+  });
+  $('chatInput').addEventListener('input',function(){
+    this.style.height='auto';this.style.height=Math.min(this.scrollHeight,130)+'px';
+  });
+  $('chatClear').onclick=function(){
+    confirmBox('Clear chat?','This removes the whole conversation. It cannot be undone.',function(){
+      S.chat=[];save();renderChat();toast('Chat cleared','ok');
+    });
+  };
+  var hb=$('chatHinglish');
+  hb.textContent='🌐 Hinglish: '+(S.profile.hinglish?'On':'Off');
+  hb.onclick=function(){
+    S.profile.hinglish=!S.profile.hinglish;save();
+    hb.textContent='🌐 Hinglish: '+(S.profile.hinglish?'On':'Off');
+    toast('Hinglish explanations '+(S.profile.hinglish?'enabled':'disabled'),'ok');
+  };
+  $('hintGo').onclick=function(e){e.preventDefault();openHintModal($('hintPick').value);};
+}
+function renderSuggestions(){
+  var qs=['How do for loops work?','Explain arrays and indexes','What is recursion?','Why do I get NullPointerException?','Difference between stack and queue?','How does binary search work?'];
+  $('suggestions').innerHTML=qs.map(function(q){return '<button data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join('');
+  $('suggestions').querySelectorAll('button').forEach(function(b){
+    b.onclick=function(){$('chatInput').value=b.getAttribute('data-q');sendChat();};
+  });
+}
+function renderChat(){
+  var log=$('chatLog');
+  $('chatCount').textContent=S.chat.length;
+  if(!S.chat.length){
+    log.innerHTML='<div class="empty"><span class="ico">🤖</span>Ask your first question, or tap a suggestion above. Answers are demo responses from an offline knowledge base.</div>';
+    return;
+  }
+  log.innerHTML=S.chat.map(function(m){
+    if(m.role==='me')
+      return '<div class="msg me"><div class="ava">'+S.profile.avatar+'</div><div class="bubble">'+esc(m.text)+'</div></div>';
+    return '<div class="msg bot"><div class="ava">🤖</div><div class="bubble">'+
+      '<div class="tag demo" style="margin-bottom:8px">Demo reply · offline</div>'+m.text+
+      (m.code?codeBlock(m.code.src,m.code.lang+' · run it in the Playground'):'')+'</div></div>';
+  }).join('');
+  log.scrollTop=log.scrollHeight;
+}
+function sendChat(){
+  var inp=$('chatInput'),text=inp.value.trim();
+  if(!text){inp.focus();return;}
+  S.chat.push({role:'me',text:text});
+  inp.value='';inp.style.height='auto';
+  renderChat();save();
+  var log=$('chatLog');
+  var t=document.createElement('div');
+  t.className='msg bot';t.id='typing';
+  t.innerHTML='<div class="ava">🤖</div><div class="bubble typing"><span></span><span></span><span></span></div>';
+  log.appendChild(t);log.scrollTop=log.scrollHeight;
+  setTimeout(function(){
+    var r=tutorReply(text);
+    S.chat.push({role:'bot',text:r.text,code:r.code});
+    save();renderChat();
+    logActivity('🤖','Asked the AI tutor a question',3);
+  },620);
+}
+function renderHintPicker(){
+  $('hintPick').innerHTML=CHALLENGES.map(function(c){
+    return '<option value="'+c.id+'">'+esc(c.title)+' · '+c.level+'</option>';
+  }).join('');
+}
+
+/* ---------- 6b. SOCRATIC HINT MODAL ---------- */
+function openHintModal(chId){
+  var ch=CHALLENGES.filter(function(c){return c.id===chId;})[0];
+  if(!ch)return;
+  var used=S.progress.hintsUsed[chId]||0;
+  var levels=buildHintLevels(ch);
+  var box=$('modal').querySelector('.box');
+  box.style.maxWidth='560px';
+  function draw(){
+    box.innerHTML='<h3>🎯 Socratic hints: '+esc(ch.title)+'</h3>'+
+    '<p>Four levels, unlocked one at a time. Try to solve it before reaching level 4.</p>'+
+    levels.map(function(lv,i){
+      var open=i<=used;
+      return '<div class="hintcard'+(open?'':' locked')+'">'+
+        '<h5>'+(open?'🔓':'🔒')+' Level '+(i+1)+': '+lv.name+'</h5>'+
+        (open?lv.html:'<div class="small dim">Unlock the previous level first.</div>')+'</div>';
+    }).join('')+
+    '<div class="row"><button class="btn ghost" id="hintClose">Close</button>'+
+    (used<3?'<button class="btn" id="hintMore">Reveal level '+(used+2)+' →</button>':'<span class="tag b" style="align-self:center">All levels revealed</span>')+'</div>';
+    $('hintClose').onclick=function(){$('modal').classList.remove('show');box.style.maxWidth='';};
+    if($('hintMore'))$('hintMore').onclick=function(){
+      used=Math.min(3,used+1);S.progress.hintsUsed[chId]=used;save();
+      logActivity('💡','Used a Socratic hint on '+ch.title,2);draw();
+    };
+  }
+  draw();
+  $('modal').classList.add('show');
+}
+function buildHintLevels(ch){
+  return [
+    {name:'Conceptual hint',html:'<p class="small">'+esc(ch.hints[0]||'Think about which concept this problem is really testing.')+'</p>'+
+      '<p class="small dim">What idea do you need before any code? Name it first.</p>'},
+    {name:'Structural pseudocode',html:'<p class="small">'+esc(ch.hints[1]||'Break the solution into ordered steps.')+'</p>'+
+      codeBlock(pseudocodeFor(ch),'pseudocode, not real code')},
+    {name:'Syntax guidance',html:'<p class="small">Here is the syntax you will use, in small pieces:</p>'+
+      codeBlock(syntaxHintFor(ch),ch.solution.lang+' snippets')},
+    {name:'Line-by-line walkthrough',html:'<p class="small">'+esc(ch.explain)+'</p>'+
+      codeBlock(ch.solution.src,'full solution, '+ch.solution.lang)}
+  ];
+}
+function pseudocodeFor(ch){
+  return 'READ input\nSET result\nFOR / WHILE over the data\n    UPDATE result based on the rule\nRETURN result';
+}
+function syntaxHintFor(ch){
+  var l=ch.solution.lang;
+  if(l==='JavaScript')return 'for (var i = 0; i < arr.length; i++) { ... }\nif (condition) { ... } else { ... }\nreturn value;';
+  return 'loop over the input\ncompare or compute each item\nreturn the answer';
+}
+
+/* ---------- 7. CODE PLAYGROUND ---------- */
+var EXAMPLES={
+ javascript:[
+  {name:'Hello world',src:'console.log("Hello from JavaScript!");'},
+  {name:'Sum 1..100',src:'var sum = 0;\nfor (var i = 1; i <= 100; i++) sum += i;\nconsole.log("Sum =", sum);'},
+  {name:'FizzBuzz',src:'for (var i = 1; i <= 15; i++) {\n  if (i % 15 === 0) console.log("FizzBuzz");\n  else if (i % 3 === 0) console.log("Fizz");\n  else if (i % 5 === 0) console.log("Buzz");\n  else console.log(i);\n}'},
+  {name:'Reverse a string',src:'function reverse(s){ return s.split("").reverse().join(""); }\nconsole.log(reverse("playground"));'}],
+ python:[
+  {name:'Hello world',src:'print("Hello from Python!")'},
+  {name:'Sum 1..100',src:'total = sum(range(1, 101))\nprint("Sum =", total)'},
+  {name:'List comprehension',src:'evens = [n for n in range(1, 11) if n % 2 == 0]\nprint(evens)'}],
+ java:[
+  {name:'Hello world',src:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java!");\n    }\n}'},
+  {name:'Factorial',src:'public class Main {\n    public static void main(String[] args) {\n        int n = 5, f = 1;\n        for (int i = 2; i <= n; i++) f *= i;\n        System.out.println(n + "! = " + f);\n    }\n}'}],
+ cpp:[
+  {name:'Hello world',src:'#include <iostream>\nusing namespace std;\nint main(){ cout << "Hello from C++!" << endl; return 0; }'},
+  {name:'Vector sort',src:'#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    vector<int> v = {5,2,9,1};\n    sort(v.begin(), v.end());\n    for(int n : v) cout << n << " ";\n}'}]
+};
+function initPlayground(){
+  var lang=$('pgLang'),ex=$('pgExample'),ed=$('pgEditor');
+  function loadExamples(){
+    var list=EXAMPLES[lang.value]||[];
+    ex.innerHTML='<option value="">Example programs…</option>'+list.map(function(e,i){return '<option value="'+i+'">'+esc(e.name)+'</option>';}).join('');
+  }
+  function setStarter(){
+    var list=EXAMPLES[lang.value]||[];ed.value=list.length?list[0].src:'';
+    updateRunNotice();
+  }
+  loadExamples();setStarter();
+  lang.onchange=function(){loadExamples();setStarter();hidePgError();};
+  ex.onchange=function(){
+    var list=EXAMPLES[lang.value]||[];var i=ex.value;
+    if(i!==''){ed.value=list[i].src;hidePgError();}
+  };
+  ed.addEventListener('keydown',function(e){
+    if(e.key==='Tab'){e.preventDefault();var s=this.selectionStart,en=this.selectionEnd;
+      this.value=this.value.slice(0,s)+'  '+this.value.slice(en);this.selectionStart=this.selectionEnd=s+2;}
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCode();}
+  });
+  $('pgRun').onclick=runCode;
+  $('pgReset').onclick=function(){setStarter();writeConsole('<span class="ln-sys">Editor reset to the starter example.</span>',true);hidePgError();toast('Editor reset','ok');};
+  $('pgCopy').onclick=function(){
+    var txt=ed.value;
+    if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('Code copied','ok');},function(){fallbackCopy(txt);});}
+    else fallbackCopy(txt);
+  };
+  $('pgClear').onclick=function(){$('pgConsole').innerHTML='<span class="ln-sys">Console cleared.</span>';hidePgError();};
+  $('runnerUrl').value=S.runner.url||'';
+  $('runnerSave').onclick=function(){
+    S.runner.url=$('runnerUrl').value.trim();save();
+    toast(S.runner.url?'Runner endpoint saved':'Runner endpoint cleared','ok');updateRunNotice();
+  };
+  $('pgSendDebug').onclick=function(){
+    $('dbgCode').value=$('pgEditor').value;
+    $('dbgErr').value=(window._lastPgError||'');
+    $('dbgLang').value=({javascript:'JavaScript',python:'Python',java:'Java',cpp:'C++'})[lang.value]||'JavaScript';
+    go('debug');setTimeout(function(){$('dbgRun').click();},80);
+  };
+  updateRunNotice();
+}
+function updateRunNotice(){
+  var lang=$('pgLang').value, n=$('runNotice');
+  if(lang==='javascript'){
+    n.innerHTML='<div class="notice info"><span>✅</span><div><b>JavaScript runs for real</b> in a sandboxed iframe (no page, storage or network access). A watchdog stops infinite loops after 4 seconds.</div></div>';
+  }else if(lang==='python'){
+    n.innerHTML='<div class="notice warn"><span>🧪</span><div><b>Python needs a server runner.</b> Browsers cannot run Python natively. '+(S.runner.url?'Your endpoint is set, so Run will call it.':'Set a runner endpoint on the right, or the console will explain honestly instead of faking output.')+'</div></div>';
+  }else{
+    n.innerHTML='<div class="notice warn"><span>⚙️</span><div><b>'+(lang==='java'?'Java':'C++')+' needs compilation on a server.</b> This browser build does not fake results. '+(S.runner.url?'Your endpoint is set, so Run will call it.':'Add a backend runner (e.g. Judge0) on the right to execute it.')+'</div></div>';
+  }
+}
+function writeConsole(html,replace){
+  var c=$('pgConsole');
+  if(replace)c.innerHTML=html;else c.innerHTML+=(c.innerHTML?'\n':'')+html;
+  c.scrollTop=c.scrollHeight;
+}
+function hidePgError(){$('pgErrorCard').hidden=true;window._lastPgError='';}
+function showPgError(msg){
+  window._lastPgError=msg;
+  $('pgError').innerHTML='<pre class="code" style="color:#ffd0d8">'+esc(msg)+'</pre>';
+  $('pgErrorCard').hidden=false;
+}
+function runCode(){
+  var lang=$('pgLang').value, src=$('pgEditor').value;
+  hidePgError();
+  if(!src.trim()){writeConsole('<span class="ln-err">Nothing to run. Write some code first.</span>',true);return;}
+  if(lang==='javascript'){runJS(src);}
+  else{runRemote(lang,src);}
+}
+/* Real JS execution in a sandboxed iframe, with a timeout watchdog */
+function runJS(src){
+  writeConsole('<span class="ln-sys">Running JavaScript…</span>',true);
+  var frame=document.createElement('iframe');
+  frame.sandbox='allow-scripts';
+  frame.style.display='none';
+  var token='PG_'+Math.random().toString(36).slice(2);
+  var html='<script>'+
+    'var __out=[];'+
+    'var console={log:function(){__out.push(Array.prototype.slice.call(arguments).map(String).join(" "));},'+
+    'error:function(){__out.push("Error: "+Array.prototype.slice.call(arguments).map(String).join(" "));},'+
+    'warn:function(){__out.push(Array.prototype.slice.call(arguments).map(String).join(" "));},'+
+    'info:function(){__out.push(Array.prototype.slice.call(arguments).map(String).join(" "));}};'+
+    'var __start=Date.now();'+
+    'var __origNow=Date.now;'+
+    'function __check(){ if(Date.now()-__start>4000) throw new Error("Time limit exceeded (possible infinite loop)"); }'+
+    'try{\n'+
+    '(function(){ "use strict";\n'+guardLoops(src)+'\n})();'+
+    'parent.postMessage({t:"'+token+'",ok:true,out:__out},"*");'+
+    '}catch(e){ parent.postMessage({t:"'+token+'",ok:false,err:(e&&e.message)||String(e),out:__out},"*"); }'+
+    '<\/script>';
+  var done=false;
+  function handler(ev){
+    if(!ev.data||ev.data.t!==token)return;
+    done=true;window.removeEventListener('message',handler);
+    cleanup();
+    var out=(ev.data.out||[]).join('\n');
+    if(ev.data.ok){
+      writeConsole((out?esc(out)+'\n':'')+'<span class="ln-ok">▸ Finished with exit code 0</span>',true);
+      logActivity('⌨️','Ran code in the Playground',4,'JavaScript');
+    }else{
+      writeConsole((out?esc(out)+'\n':'')+'<span class="ln-err">'+esc(ev.data.err)+'</span>',true);
+      showPgError(ev.data.err);
+    }
+  }
+  function cleanup(){if(frame.parentNode)frame.parentNode.removeChild(frame);}
+  window.addEventListener('message',handler);
+  document.body.appendChild(frame);
+  frame.srcdoc=html;
+  setTimeout(function(){
+    if(!done){done=true;window.removeEventListener('message',handler);cleanup();
+      var msg='Time limit exceeded (possible infinite loop). Execution was stopped after 4 seconds.';
+      writeConsole('<span class="ln-err">'+esc(msg)+'</span>',true);showPgError(msg);}
+  },4600);
+}
+/* insert a lightweight guard into while/for loops so infinite loops can be caught */
+function guardLoops(src){
+  return src
+    .replace(/while\s*\(([^)]*)\)\s*\{/g,'while($1){__check();')
+    .replace(/for\s*\(([^)]*)\)\s*\{/g,'for($1){__check();');
+}
+/* Remote execution structure for Java/Python/C++ — honest, no fake results */
+function runRemote(lang,src){
+  var labels={python:'Python',java:'Java',cpp:'C++'};
+  if(!S.runner.url){
+    writeConsole(
+      '<span class="ln-sys">▸ '+labels[lang]+' selected.</span>\n'+
+      '<span class="ln-err">No execution backend is configured, so this code was NOT run.</span>\n'+
+      '<span class="ln-sys">'+labels[lang]+' cannot be compiled inside a browser. To run it for real:\n'+
+      '  1. Deploy a small backend that calls Judge0 or a Docker sandbox.\n'+
+      '  2. Paste its URL into "Runner endpoint" on the right.\n'+
+      '  3. Press Run again — output below will be genuine stdout/stderr.</span>',true);
+    return;
+  }
+  writeConsole('<span class="ln-sys">Sending '+labels[lang]+' code to your runner at '+esc(S.runner.url)+' …</span>',true);
+  var payload={language:lang,source:src};
+  fetch(S.runner.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){if(!r.ok)throw new Error('Runner returned HTTP '+r.status);return r.json();})
+    .then(function(data){
+      var out=(data.stdout||'')+(data.stderr?'\n'+data.stderr:'');
+      writeConsole(esc(out||'(no output)')+'\n<span class="'+(data.stderr?'ln-err':'ln-ok')+'">▸ Exit code '+(data.exitCode!==undefined?data.exitCode:'?')+'</span>',true);
+      if(!data.stderr)logActivity('⌨️','Ran '+labels[lang]+' code via backend',4,labels[lang]);
+    })
+    .catch(function(err){
+      writeConsole('<span class="ln-err">Could not reach the runner: '+esc(err.message)+'.\nThis is the real network error — no result was faked.</span>',true);
+    });
+}
+
+/* ---------- 8. DEBUGGING ASSISTANT ---------- */
+function initDebug(){
+  renderErrLib();
+  $('dbgRun').onclick=analyzeError;
+  $('dbgClear').onclick=function(){$('dbgCode').value='';$('dbgErr').value='';$('dbgOut').innerHTML='<div class="empty"><span class="ico">🧪</span>Cleared. Paste new code to analyze.</div>';$('dbgStatus').textContent='';};
+  $('dbgSample').onclick=function(){
+    $('dbgLang').value='Java';
+    $('dbgCode').value='public class Main {\n  public static void main(String[] args){\n    int[] a = {1,2,3};\n    for (int i = 0; i <= a.length; i++)\n      System.out.println(a[i]);\n  }\n}';
+    $('dbgErr').value='Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3';
+    toast('Sample bug loaded','ok');
+  };
+}
+function renderErrLib(){
+  $('errLib').innerHTML=ERRORS.map(function(e){
+    return '<div class="course"><h4>⚠️ '+esc(e.name)+'</h4>'+
+      '<span class="tag">'+esc(e.langs)+'</span>'+
+      '<p><b>Looks like:</b> '+esc(e.sym)+'</p>'+
+      '<p class="small"><b>Why:</b> '+esc(e.cause)+'</p>'+
+      '<p class="small"><b>Fix:</b> '+esc(e.fix)+'</p>'+
+      codeBlock(e.code,'example')+'</div>';
+  }).join('');
+}
+function analyzeError(){
+  var code=$('dbgCode').value, err=$('dbgErr').value, lang=$('dbgLang').value;
+  var out=$('dbgOut');
+  if(!code.trim()&&!err.trim()){
+    out.innerHTML='<div class="notice warn"><span>⚠️</span><div>Paste some code or an error message first.</div></div>';
+    return;
+  }
+  $('dbgStatus').innerHTML='<span class="spinner"></span> analyzing…';
+  out.innerHTML='';
+  setTimeout(function(){
+    var findings=runChecks(code,err,lang);
+    $('dbgStatus').textContent=findings.length+' issue'+(findings.length===1?'':'s')+' found';
+    var head='<div class="notice info"><span>🔍</span><div>Rule-based analysis of your '+esc(lang)+' code. These are the most likely issues — run the fixed code to confirm.</div></div>';
+    if(!findings.length){
+      out.innerHTML=head+'<div class="empty"><span class="ico">✅</span>No common beginner pattern matched. The bug may be logic-specific. Try the AI Tutor, or add the exact error message for a closer match.</div>';
+      logActivity('🛠️','Analyzed code in the debugger',2);return;
+    }
+    out.innerHTML=head+findings.map(function(f){
+      return '<div class="hintcard"><h5>⚠️ '+esc(f.title)+'</h5>'+
+        '<p class="small"><b>Why it happens:</b> '+esc(f.why)+'</p>'+
+        '<p class="small"><b>How to fix:</b> '+esc(f.fix)+'</p>'+
+        (f.fixCode?codeBlock(f.fixCode,'corrected example'):'')+'</div>';
+    }).join('');
+    logActivity('🛠️','Analyzed code in the debugger',3);
+  },500);
+}
+function runChecks(code,err,lang){
+  var f=[], e=(err||'').toLowerCase(), c=code||'';
+  function add(title,why,fix,fixCode){f.push({title:title,why:why,fix:fix,fixCode:fixCode});}
+  // Error-message driven
+  if(/arrayindexoutofbounds|index .*out of bounds|indexerror/.test(e))
+    add('Array index out of bounds','You accessed an index that does not exist, usually index == length.','Loop while i < length, not i <= length. Valid indexes are 0 to length-1.','for (int i = 0; i < a.length; i++) // use < not <=');
+  if(/nullpointer|null.*reference|cannot read propert|nonetype/.test(e))
+    add('Null reference used','A variable pointed to nothing when you used it.','Initialise the object before use, or guard with a null check.','if (obj != null) { obj.doSomething(); }');
+  if(/dividebyzero|zerodivision|arithmeticexception|\/ ?by ?zero/.test(e))
+    add('Division by zero','The divisor was zero at runtime.','Check the divisor before dividing.','if (b != 0) result = a / b;');
+  if(/stackoverflow|maximum recursion|recursion depth/.test(e))
+    add('Infinite recursion','A recursive function never reached its base case.','Add or fix the base case so the recursion stops.','if (n <= 1) return 1; // base case');
+  if(/indentationerror|unexpected indent|expected an indented/.test(e))
+    add('Indentation error (Python)','Spaces and tabs are mixed, or a block body is not indented.','Use four spaces consistently. Do not mix tabs and spaces.','def f():\n    print("indented four spaces")');
+  // Code-pattern driven
+  if((lang==='Java'||lang==='C'||lang==='C++')&&/<=\s*\w+\.length|<=\s*\w+\.size\(\)|<=\s*n\b/.test(c))
+    add('Loop boundary looks off by one','A loop using <= with length/size reaches one index too far.','Change <= to < so the last index is length-1.','for (int i = 0; i < n; i++) { ... }');
+  if(/\bif\s*\([^=!<>]*[^=!<>]=[^=]/.test(c))
+    add('Assignment inside a condition','You may have written = (assign) where == (compare) was meant.','Use == to compare inside if and while conditions.','if (x == 5) { ... } // not x = 5');
+  if((lang==='C'||lang==='C++'||lang==='Java')&&countChar(c,'{')!==countChar(c,'}'))
+    add('Unbalanced braces','The number of { and } does not match.','Every opening { needs a closing }. Re-indent to find the missing one.',null);
+  if((lang==='C'||lang==='C++'||lang==='Java')&&/\b(int|double|float|char|String|long)\s+\w+[^;{)\n]*\n/.test(c)&&!/;/.test(c.split('\n').find(function(l){return /\b(int|double|float|char|String|long)\s+\w+/.test(l)&&!/;|{|\(/.test(l);})||''))
+    add('Possible missing semicolon','A statement may not end with a semicolon.','In C, C++ and Java, end statements with ; and check the line above the error too.','int x = 5; // ← semicolon');
+  if(lang==='C++'&&/cout|cin/.test(c)&&!/#include\s*<iostream>/.test(c))
+    add('Missing #include <iostream>','You used cout or cin without including the stream header.','Add #include <iostream> at the top of the file.','#include <iostream>\nusing namespace std;');
+  if(lang==='Python'&&/print\s[^(]/.test(c))
+    add('Python 2 style print','print without parentheses is invalid in Python 3.','Call print as a function: print("hi").','print("hello")');
+  if(/while\s*\([^)]*\)\s*{?\s*}?\s*$/m.test(c)&&!/\bi\s*\+\+|\bi\s*--|\+=|-=|break\b/.test(c))
+    add('Possible infinite loop','The loop condition may never change, so it never stops.','Make sure something inside the loop moves it towards the stop condition.','while (i < 5) { System.out.println(i); i++; }');
+  return f;
+}
+function countChar(s,ch){var n=0;for(var i=0;i<s.length;i++)if(s[i]===ch)n++;return n;}
+
+/* ---------- 9. LEARNING ACADEMY ---------- */
+var _openCourse=null;
+function openCourse(id){_openCourse=id;}
+function renderAcademy(){
+  var v=$('view-academy');
+  if(_openCourse){renderCourseDetail(_openCourse);return;}
+  var levels=['Beginner','Intermediate','Advanced'];
+  var byLevel=levels.map(function(lv){
+    var list=COURSES.filter(function(c){return c.level===lv;});
+    if(!list.length)return '';
+    return '<h3 style="margin:18px 0 12px">'+lv+' <span class="tag '+levelTag(lv)+'">'+list.length+' course'+(list.length>1?'s':'')+'</span></h3>'+
+      '<div class="grid g3">'+list.map(courseCard).join('')+'</div>';
+  }).join('');
+  v.innerHTML='<div class="page-head"><h1>Learning Academy</h1><p>Structured courses from beginner to advanced. Each lesson has a short read and a runnable example. Progress saves automatically.</p></div>'+byLevel;
+  v.querySelectorAll('[data-course]').forEach(function(b){
+    b.onclick=function(){openCourse(b.getAttribute('data-course'));renderAcademy();};
+  });
+}
+function courseCard(c){
+  var done=lessonsDoneIn(c),all=lessonCount(c),p=pct(done,all);
+  return '<div class="course"><div class="ic">'+c.icon+'</div>'+
+    '<h4>'+esc(c.title)+'</h4><span class="tag '+levelTag(c.level)+'">'+c.level+' · '+esc(c.lang)+'</span>'+
+    '<p>'+esc(c.desc)+'</p>'+
+    '<div class="bar"><i style="width:'+p+'%"></i></div>'+
+    '<div class="meta"><span>'+done+'/'+all+' lessons</span><span>'+p+'%</span></div>'+
+    '<button class="btn sm" data-course="'+c.id+'">'+(done>0&&done<all?'Continue learning →':done===all?'Review course →':'Start learning →')+'</button></div>';
+}
+function lessonCount(c){var n=0;c.modules.forEach(function(m){n+=m.lessons.length;});return n;}
+function lessonsDoneIn(c){var n=0;c.modules.forEach(function(m){m.lessons.forEach(function(l){if(S.progress.lessons.indexOf(l.id)>=0)n++;});});return n;}
+function renderCourseDetail(id){
+  var c=COURSES.filter(function(x){return x.id===id;})[0];
+  var v=$('view-academy');
+  if(!c){_openCourse=null;renderAcademy();return;}
+  var done=lessonsDoneIn(c),all=lessonCount(c);
+  var modsHtml=c.modules.map(function(m,mi){
+    return '<div class="card" style="margin-bottom:14px"><h3>📦 Module '+(mi+1)+': '+esc(m.title)+'</h3>'+
+      m.lessons.map(function(l){
+        var isDone=S.progress.lessons.indexOf(l.id)>=0;
+        return '<button class="lesson-row'+(isDone?' done':'')+'" data-lesson="'+c.id+'|'+l.id+'">'+
+          '<span class="num">'+(isDone?'✓':'▶')+'</span>'+
+          '<span style="flex:1"><b>'+esc(l.title)+'</b><div class="small dim">'+l.mins+' min read</div></span>'+
+          (isDone?'<span class="tag b">Done</span>':'<span class="tag">Start</span>')+'</button>';
+      }).join('')+'</div>';
+  }).join('');
+  v.innerHTML='<div class="page-head"><button class="btn ghost sm" id="backAcademy">← All courses</button>'+
+    '<h1 style="margin-top:12px">'+c.icon+' '+esc(c.title)+'</h1>'+
+    '<p>'+esc(c.desc)+'</p>'+
+    '<div style="max-width:420px;margin-top:12px"><div class="bar"><i style="width:'+pct(done,all)+'%"></i></div>'+
+    '<div class="small dim" style="margin-top:6px">'+done+' of '+all+' lessons complete ('+pct(done,all)+'%)</div></div></div>'+modsHtml;
+  $('backAcademy').onclick=function(){_openCourse=null;renderAcademy();};
+  v.querySelectorAll('[data-lesson]').forEach(function(b){
+    b.onclick=function(){var p=b.getAttribute('data-lesson').split('|');openLesson(p[0],p[1]);};
+  });
+}
+function openLesson(courseId,lessonId){
+  var c=COURSES.filter(function(x){return x.id===courseId;})[0];if(!c)return;
+  var lesson=null;c.modules.forEach(function(m){m.lessons.forEach(function(l){if(l.id===lessonId)lesson=l;});});
+  if(!lesson)return;
+  var isDone=S.progress.lessons.indexOf(lessonId)>=0;
+  var box=$('modal').querySelector('.box');box.style.maxWidth='640px';
+  box.innerHTML='<h3>'+c.icon+' '+esc(lesson.title)+'</h3>'+
+    '<p class="small dim">'+esc(c.title)+' · '+lesson.mins+' min read</p>'+
+    '<div style="max-height:56vh;overflow:auto;margin:6px 0 14px">'+
+    lesson.body.map(function(p){return '<p class="muted small" style="margin-bottom:10px;line-height:1.7">'+p+'</p>';}).join('')+
+    (lesson.code?codeBlock(lesson.code.src,lesson.code.lang+' · tap Copy to try it in the Playground'):'')+
+    '</div>'+
+    '<div class="row"><button class="btn ghost" id="lessonClose">Close</button>'+
+    '<button class="btn" id="lessonDone">'+(isDone?'✓ Completed':'Mark as complete')+'</button></div>';
+  $('lessonClose').onclick=function(){$('modal').classList.remove('show');box.style.maxWidth='';};
+  $('lessonDone').onclick=function(){
+    if(S.progress.lessons.indexOf(lessonId)<0){
+      S.progress.lessons.push(lessonId);
+      S.progress.minutes+=lesson.mins;
+      dayBucket(today()).min+=lesson.mins;
+      logActivity('📘','Completed lesson: '+lesson.title,8,c.lang);
+      toast('Lesson completed (+8 XP)','ok');
+    }
+    $('modal').classList.remove('show');box.style.maxWidth='';
+    if(currentPage()==='academy')renderAcademy();
+  };
+  $('modal').classList.add('show');
+}
+
+/* ---------- 10. CODING CHALLENGES ---------- */
+var _chLevel='All';
+function renderChallenges(){
+  var v=$('view-challenges');
+  var levels=['All','Beginner','Intermediate','Advanced'];
+  var solvedCount=S.progress.solved.length;
+  var totalPts=CHALLENGES.reduce(function(s,c){return s+c.points;},0);
+  var earned=CHALLENGES.filter(function(c){return S.progress.solved.indexOf(c.id)>=0;}).reduce(function(s,c){return s+c.points;},0);
+  var list=CHALLENGES.filter(function(c){return _chLevel==='All'||c.level===_chLevel;});
+  v.innerHTML='<div class="page-head"><h1>Coding Challenge Arena</h1><p>Practice problems from warm-ups to interview classics. Open one for the description, sample I/O, progressive hints and an explained solution.</p></div>'+
+    '<div class="grid g3" style="margin-bottom:16px">'+
+      statCard('🏆','Challenges solved',solvedCount+' / '+CHALLENGES.length,'keep the streak going')+
+      statCard('⭐','Challenge points',earned+' / '+totalPts,'from solved problems')+
+      statCard('📊','Completion',pct(solvedCount,CHALLENGES.length)+'%','of the arena')+
+    '</div>'+
+    '<div class="tabs" id="chTabs">'+levels.map(function(l){return '<button class="tab'+(l===_chLevel?' active':'')+'" data-lv="'+l+'">'+l+'</button>';}).join('')+'</div>'+
+    '<div class="grid g3" id="chGrid">'+list.map(challengeCard).join('')+'</div>';
+  $('chTabs').querySelectorAll('.tab').forEach(function(t){t.onclick=function(){_chLevel=t.getAttribute('data-lv');renderChallenges();};});
+  v.querySelectorAll('[data-ch]').forEach(function(b){b.onclick=function(){openChallenge(b.getAttribute('data-ch'));};});
+}
+function challengeCard(c){
+  var solved=S.progress.solved.indexOf(c.id)>=0;
+  return '<div class="course"><div style="display:flex;justify-content:space-between;align-items:center">'+
+    '<span class="tag '+levelTag(c.level)+'">'+c.level+'</span>'+(solved?'<span class="tag b">✓ Solved</span>':'<span class="tag">+'+c.points+' pts</span>')+'</div>'+
+    '<h4>'+esc(c.title)+'</h4><p>'+esc(c.desc)+'</p>'+
+    '<button class="btn sm" data-ch="'+c.id+'">'+(solved?'Review →':'Solve it →')+'</button></div>';
+}
+function openChallenge(id){
+  var c=CHALLENGES.filter(function(x){return x.id===id;})[0];if(!c)return;
+  var solved=S.progress.solved.indexOf(id)>=0;
+  var revealed=0;
+  var box=$('modal').querySelector('.box');box.style.maxWidth='640px';
+  function draw(showSol){
+    box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center">'+
+      '<h3>'+esc(c.title)+'</h3><span class="tag '+levelTag(c.level)+'">'+c.level+' · +'+c.points+' pts</span></div>'+
+      '<p class="muted small" style="margin:8px 0 12px">'+esc(c.desc)+'</p>'+
+      '<div style="max-height:52vh;overflow:auto">'+
+      '<div class="card" style="box-shadow:none;margin-bottom:12px"><h3 style="font-size:13px">📥 Sample input / output</h3>'+
+      '<div class="scroll-x"><table><tr><th>Input</th><th>Expected output</th></tr>'+
+      c.io.map(function(t){return '<tr><td><code>'+esc(t.in)+'</code></td><td><code>'+esc(t.out)+'</code></td></tr>';}).join('')+'</table></div></div>'+
+      '<div id="hintArea"><div class="small muted" style="margin-bottom:8px">Hints (revealed: '+revealed+'/'+c.hints.length+')</div>'+
+      c.hints.map(function(h,i){return i<revealed?'<div class="hintcard"><p class="small">💡 '+esc(h)+'</p></div>':'';}).join('')+
+      (revealed<c.hints.length?'<button class="btn ghost sm" id="chHint">💡 Show hint '+(revealed+1)+'</button>':'')+'</div>'+
+      (showSol?'<div style="margin-top:14px"><h3 style="font-size:13px">✅ Explained solution</h3>'+
+        '<p class="small muted" style="margin-bottom:8px">'+esc(c.explain)+'</p>'+codeBlock(c.solution.src,c.solution.lang)+'</div>':'')+
+      '</div>'+
+      '<div class="row" style="margin-top:14px"><button class="btn ghost" id="chClose">Close</button>'+
+      (showSol?'':'<button class="btn ghost" id="chSol">Show solution</button>')+
+      '<button class="btn" id="chSolve">'+(solved?'✓ Solved':'Mark as solved')+'</button></div>';
+    $('chClose').onclick=function(){$('modal').classList.remove('show');box.style.maxWidth='';};
+    if($('chHint'))$('chHint').onclick=function(){revealed++;draw(showSol);};
+    if($('chSol'))$('chSol').onclick=function(){draw(true);};
+    $('chSolve').onclick=function(){
+      if(S.progress.solved.indexOf(id)<0){
+        S.progress.solved.push(id);S.progress.attempted++;
+        logActivity('🏆','Solved challenge: '+c.title,c.points,c.solution.lang);
+        toast('Challenge solved (+'+c.points+' pts) 🎉','ok');solved=true;
+      }else{toast('Already solved','');}
+      $('modal').classList.remove('show');box.style.maxWidth='';
+      if(currentPage()==='challenges')renderChallenges();
+    };
+  }
+  draw(solved);
+  $('modal').classList.add('show');
+}
+
+/* ---------- 11. DSA VISUALIZER ---------- */
+var DSA_TABS=['Array','Linear search','Bubble sort','Stack','Queue','Linked list','Recursion'];
+var _dsaActive='Bubble sort',_dsaTimer=null;
+function renderDSA(){
+  $('dsaTabs').innerHTML=DSA_TABS.map(function(t){return '<button class="tab'+(t===_dsaActive?' active':'')+'" data-t="'+t+'">'+t+'</button>';}).join('');
+  $('dsaTabs').querySelectorAll('.tab').forEach(function(b){b.onclick=function(){stopDSA();_dsaActive=b.getAttribute('data-t');renderDSA();};});
+  var fns={'Array':vizArray,'Linear search':vizLinear,'Bubble sort':vizBubble,'Stack':vizStack,'Queue':vizQueue,'Linked list':vizLinked,'Recursion':vizRecursion};
+  (fns[_dsaActive]||vizBubble)();
+}
+function stopDSA(){if(_dsaTimer){clearInterval(_dsaTimer);clearTimeout(_dsaTimer);_dsaTimer=null;}}
+function randArr(n){var a=[];for(var i=0;i<(n||7);i++)a.push(Math.floor(Math.random()*90)+10);return a;}
+function barHtml(arr,states){return arr.map(function(v,i){var cls=states&&states[i]?' '+states[i]:'';var h=20+v*1.6;return '<div class="vbar'+cls+'" style="height:'+h+'px">'+v+'</div>';}).join('');}
+function dsaShell(title,controls,body,note){
+  return '<h3>🧩 '+title+'</h3><div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px">'+controls+'</div>'+body+'<div class="vnote" id="dsaNote">'+note+'</div>';
+}
+function setNote(t){var n=$('dsaNote');if(n)n.innerHTML=t;}
+
+function vizArray(){
+  var arr=randArr(7);
+  $('dsaPanel').innerHTML=dsaShell('Array — indexed access',
+    '<button class="btn sm" id="aShuffle">↻ New data</button><button class="btn ghost sm" id="aAccess">Access index 3</button>',
+    '<div class="viz" id="aViz">'+barHtml(arr)+'</div>'+
+    '<div style="display:flex;gap:4px;margin-top:6px;padding:0 16px">'+arr.map(function(_,i){return '<div style="min-width:34px;text-align:center;font-size:10.5px;color:var(--dim)">['+i+']</div>';}).join('')+'</div>',
+    'An array stores values in order. Access by index is instant — O(1) — because the address is computed from the index.');
+  $('aShuffle').onclick=function(){arr=randArr(7);$('aViz').innerHTML=barHtml(arr);var r=$('dsaPanel').querySelectorAll('[style*="min-width:34px"]');};
+  $('aAccess').onclick=function(){var st=[];st[3]='hl';$('aViz').innerHTML=barHtml(arr,st);setNote('Accessed <b>arr[3] = '+arr[3]+'</b> directly in one step. No scanning needed — that is why index access is O(1).');};
+}
+function vizLinear(){
+  var arr=randArr(8),target=arr[Math.floor(Math.random()*arr.length)];
+  $('dsaPanel').innerHTML=dsaShell('Linear search — O(n)',
+    '<button class="btn sm" id="lPlay">▶ Search for '+target+'</button><button class="btn ghost sm" id="lNew">↻ New data</button>',
+    '<div class="viz" id="lViz">'+barHtml(arr)+'</div>',
+    'Linear search checks each element from left to right until it finds the target. Worst case it scans all n elements.');
+  $('lNew').onclick=function(){stopDSA();vizLinear();};
+  $('lPlay').onclick=function(){
+    stopDSA();var i=0;
+    _dsaTimer=setInterval(function(){
+      var st=[];for(var k=0;k<i;k++)st[k]='cmp';st[i]='hl';
+      $('lViz').innerHTML=barHtml(arr,st);
+      if(arr[i]===target){var f=[];f[i]='ok';$('lViz').innerHTML=barHtml(arr,f);setNote('Found <b>'+target+'</b> at index <b>'+i+'</b> after '+(i+1)+' comparison'+(i?'s':'')+'.');stopDSA();return;}
+      setNote('Checking index '+i+' ('+arr[i]+') … not '+target+', move right.');i++;
+      if(i>=arr.length){setNote(target+' not found after scanning all elements.');stopDSA();}
+    },650);
+  };
+}
+function vizBubble(){
+  var arr=randArr(7);
+  $('dsaPanel').innerHTML=dsaShell('Bubble sort — O(n²)',
+    '<button class="btn sm" id="bPlay">▶ Sort</button><button class="btn ghost sm" id="bNew">↻ New data</button>',
+    '<div class="viz" id="bViz">'+barHtml(arr)+'</div>',
+    'Bubble sort compares neighbours and swaps them if they are out of order. The largest value "bubbles" to the end each pass.');
+  $('bNew').onclick=function(){stopDSA();vizBubble();};
+  $('bPlay').onclick=function(){
+    stopDSA();var a=arr.slice(),n=a.length,i=0,j=0,sorted=0;
+    _dsaTimer=setInterval(function(){
+      if(i>=n-1){var all=[];for(var x=0;x<n;x++)all[x]='ok';$('bViz').innerHTML=barHtml(a,all);setNote('Sorted ✓ — array is now in ascending order.');stopDSA();return;}
+      var st=[];st[j]='cmp';st[j+1]='cmp';
+      for(var s=0;s<sorted;s++)st[n-1-s]='ok';
+      if(a[j]>a[j+1]){var t=a[j];a[j]=a[j+1];a[j+1]=t;st[j]='hl';st[j+1]='hl';setNote('Compared '+a[j+1]+' and '+a[j]+' → swapped.');}
+      else setNote('Compared '+a[j]+' and '+a[j+1]+' → already in order.');
+      $('bViz').innerHTML=barHtml(a,st);
+      j++;if(j>=n-1-i){j=0;i++;sorted++;}
+    },480);
+  };
+}
+function vizStack(){
+  var stack=[10,25,40];
+  function draw(){$('sView').innerHTML=stack.length?stack.map(function(v,i){return '<div class="vnode'+(i===stack.length-1?' hl':'')+'">'+v+(i===stack.length-1?' ←top':'')+'</div>';}).join(''):'<div class="dim small">Stack is empty</div>';}
+  $('dsaPanel').innerHTML=dsaShell('Stack — LIFO',
+    '<input class="inp" id="sVal" style="width:90px" placeholder="value" type="number"><button class="btn sm" id="sPush">Push</button><button class="btn ghost sm" id="sPop">Pop</button>',
+    '<div class="vstack" id="sView"></div>',
+    'A stack is Last In, First Out. Push and pop both happen at the top — each is O(1). Think of a stack of plates.');
+  draw();
+  $('sPush').onclick=function(){var v=$('sVal').value||Math.floor(Math.random()*90+10);stack.push(Number(v));$('sVal').value='';draw();setNote('Pushed <b>'+v+'</b> onto the top.');};
+  $('sPop').onclick=function(){if(!stack.length){setNote('Cannot pop — the stack is empty.');return;}var v=stack.pop();draw();setNote('Popped <b>'+v+'</b> from the top (the most recently added item).');};
+}
+function vizQueue(){
+  var q=[10,25,40];
+  function draw(){$('qView').innerHTML=q.length?q.map(function(v,i){return '<div class="vnode'+(i===0?' hl':'')+'">'+v+(i===0?' ←front':i===q.length-1?' rear':'')+'</div>';}).join(''):'<div class="dim small">Queue is empty</div>';}
+  $('dsaPanel').innerHTML=dsaShell('Queue — FIFO',
+    '<input class="inp" id="qVal" style="width:90px" placeholder="value" type="number"><button class="btn sm" id="qEn">Enqueue</button><button class="btn ghost sm" id="qDe">Dequeue</button>',
+    '<div class="vrow" id="qView"></div>',
+    'A queue is First In, First Out. Enqueue at the rear, dequeue from the front — like a line at a counter.');
+  draw();
+  $('qEn').onclick=function(){var v=$('qVal').value||Math.floor(Math.random()*90+10);q.push(Number(v));$('qVal').value='';draw();setNote('Enqueued <b>'+v+'</b> at the rear.');};
+  $('qDe').onclick=function(){if(!q.length){setNote('Cannot dequeue — the queue is empty.');return;}var v=q.shift();draw();setNote('Dequeued <b>'+v+'</b> from the front (the earliest added item).');};
+}
+function vizLinked(){
+  var list=[7,13,22,31];
+  function draw(hl){$('llView').innerHTML=list.map(function(v,i){return '<div class="vnode'+(hl===i?' hl':'')+'">'+v+'</div>'+(i<list.length-1?'<span style="color:var(--accent);font-size:18px">→</span>':'<span class="dim" style="font-size:12px">→ null</span>');}).join('');}
+  $('dsaPanel').innerHTML=dsaShell('Linked list — nodes and pointers',
+    '<input class="inp" id="llVal" style="width:90px" placeholder="value" type="number"><button class="btn sm" id="llAdd">Insert head</button><button class="btn ghost sm" id="llTrav">▶ Traverse</button><button class="btn ghost sm" id="llDel">Delete head</button>',
+    '<div class="vrow" id="llView"></div>',
+    'Each node stores a value and a pointer to the next node. Inserting at the head is O(1), but reaching the middle needs a traversal — O(n).');
+  draw();
+  $('llAdd').onclick=function(){var v=$('llVal').value||Math.floor(Math.random()*90+10);list.unshift(Number(v));$('llVal').value='';draw();setNote('Inserted <b>'+v+'</b> at the head — just repoint head to the new node, O(1).');};
+  $('llDel').onclick=function(){if(!list.length){setNote('List is empty.');return;}var v=list.shift();draw();setNote('Deleted head <b>'+v+'</b> — head now points to the next node.');};
+  $('llTrav').onclick=function(){stopDSA();var i=0;_dsaTimer=setInterval(function(){if(i>=list.length){draw();setNote('Reached null — traversal visited every node, O(n).');stopDSA();return;}draw(i);setNote('At node '+i+' (value '+list[i]+'), following the pointer to the next.');i++;},620);};
+}
+function vizRecursion(){
+  var n=5;
+  $('dsaPanel').innerHTML=dsaShell('Recursion — factorial call stack',
+    '<input class="inp" id="rN" style="width:90px" type="number" value="5" min="1" max="8"><button class="btn sm" id="rPlay">▶ Compute n!</button>',
+    '<div class="vstack" id="rView"><div class="dim small">Press compute to watch the call stack grow and unwind.</div></div>',
+    'Recursion calls itself on a smaller input until the base case (n ≤ 1). Then results multiply back up as the stack unwinds.');
+  $('rPlay').onclick=function(){
+    stopDSA();n=clamp(Number($('rN').value)||5,1,8);
+    var frames=[],k=n;
+    var view=$('rView');view.innerHTML='';
+    var i=0;
+    _dsaTimer=setInterval(function(){
+      if(k>1){frames.push(k);view.innerHTML=frames.map(function(f){return '<div class="vnode hl">fact('+f+')</div>';}).join('');setNote('Calling <b>fact('+k+')</b> → waits for fact('+(k-1)+'). Stack depth '+frames.length+'.');k--;}
+      else{
+        clearInterval(_dsaTimer);
+        frames.push(1);view.innerHTML=frames.map(function(f){return '<div class="vnode hl">fact('+f+')</div>';}).join('');
+        setNote('Reached the base case: <b>fact(1) = 1</b>. Now the stack can unwind.');
+        var result=1,index=frames.length-1;
+        _dsaTimer=setInterval(function(){
+          if(index<0){
+            view.innerHTML='<div class="vnode hl">'+n+'! = '+result+'</div>';
+            setNote('Finished: <b>'+n+'! = '+result+'</b>. Each waiting call multiplied its number into the returned result.');
+            stopDSA();
+            logActivity('🧩','Completed the factorial recursion visualization',3);
+            return;
+          }
+          result*=frames[index];
+          var remaining=frames.slice(0,index);
+          view.innerHTML=remaining.map(function(f){return '<div class="vnode">fact('+f+')</div>';}).join('')+
+            '<div class="vnode hl">return '+result+'</div>';
+          setNote('Unwinding <b>fact('+frames[index]+')</b> → current result is '+result+'.');
+          index--;
+        },650);
+      }
+    },650);
+  };
+}
+
+/* ---------- 12. QUIZZES ---------- */
+var _quizTopic='Fundamentals';
+var _quizDifficulty='Beginner';
+var _quizSession=null;
+function renderQuizzes(){
+  var topics=Object.keys(QUIZZES);
+  if(topics.indexOf(_quizTopic)<0)_quizTopic=topics[0];
+  var attempts=S.progress.quizzes;
+  var best=0;
+  attempts.forEach(function(q){best=Math.max(best,pct(q.score,q.total));});
+  var latest=attempts.length?attempts[attempts.length-1]:null;
+  var v=$('view-quizzes');
+
+  v.innerHTML=
+    '<div class="page-head"><h1>Quizzes & Assessments</h1>'+
+    '<p>Choose a topic and difficulty, answer every question, then review the explanation for each result.</p></div>'+
+    '<div class="grid g3" style="margin-bottom:16px">'+
+      statCard('📝','Quiz attempts',attempts.length,'saved locally')+
+      statCard('🎯','Average score',quizAvg()+'%',attempts.length?'across all attempts':'complete your first quiz')+
+      statCard('🏅','Best score',best+'%',latest?'latest: '+pct(latest.score,latest.total)+'%':'no result yet')+
+    '</div>'+
+    '<div class="split">'+
+      '<div class="card">'+
+        '<h3>🚀 Start an assessment</h3>'+
+        '<div class="field"><label>Topic</label><select class="inp" id="quizTopic">'+
+          topics.map(function(t){return '<option'+(t===_quizTopic?' selected':'')+'>'+esc(t)+'</option>';}).join('')+
+        '</select></div>'+
+        '<div class="field"><label>Difficulty</label><select class="inp" id="quizDifficulty">'+
+          '<option>Beginner</option><option>Intermediate</option><option>Advanced</option>'+
+        '</select></div>'+
+        '<div class="notice info"><span>ℹ️</span><div>Each assessment contains four multiple-choice questions. Answers are checked in your browser, and explanations appear after submission.</div></div>'+
+        '<button class="btn" id="quizStart">Start quiz →</button>'+
+      '</div>'+
+      '<div class="card">'+
+        '<h3>📊 Recent results</h3>'+
+        quizHistoryHtml()+
+      '</div>'+
+    '</div>';
+
+  $('quizDifficulty').value=_quizDifficulty;
+  $('quizTopic').onchange=function(){_quizTopic=this.value;};
+  $('quizDifficulty').onchange=function(){_quizDifficulty=this.value;};
+  $('quizStart').onclick=function(){
+    _quizTopic=$('quizTopic').value;
+    _quizDifficulty=$('quizDifficulty').value;
+    startQuiz(_quizTopic,_quizDifficulty);
+  };
+}
+function quizHistoryHtml(){
+  var q=S.progress.quizzes.slice().reverse().slice(0,6);
+  if(!q.length)
+    return '<div class="empty"><span class="ico">📝</span>No quiz attempts yet. Your scores and explanations will appear here.</div>';
+  return q.map(function(x){
+    var p=pct(x.score,x.total);
+    return '<div class="list-row"><span>'+(p>=75?'🏅':p>=50?'📘':'🌱')+'</span>'+
+      '<span style="flex:1"><b>'+esc(x.topic)+'</b><div class="small dim">'+
+      esc(x.difficulty||'Beginner')+' · '+new Date(x.at).toLocaleDateString()+'</div></span>'+
+      '<span class="tag '+(p>=75?'b':p>=50?'i':'a')+'">'+x.score+'/'+x.total+' · '+p+'%</span></div>';
+  }).join('');
+}
+function startQuiz(topic,difficulty){
+  var source=QUIZZES[topic]||QUIZZES.Fundamentals;
+  _quizSession={
+    topic:topic,
+    difficulty:difficulty,
+    questions:shuffle(source).slice(0,4),
+    index:0,
+    answers:new Array(Math.min(4,source.length)).fill(null),
+    submitted:false
+  };
+  drawQuiz();
+}
+function drawQuiz(){
+  var s=_quizSession;
+  if(!s){renderQuizzes();return;}
+  var q=s.questions[s.index],selected=s.answers[s.index];
+  var v=$('view-quizzes');
+  v.innerHTML=
+    '<div class="page-head"><button class="btn ghost sm" id="quizExit">← Exit quiz</button>'+
+      '<h1 style="margin-top:12px">'+esc(s.topic)+' assessment</h1>'+
+      '<p>'+esc(s.difficulty)+' · Question '+(s.index+1)+' of '+s.questions.length+'</p></div>'+
+    '<div class="split">'+
+      '<div class="card">'+
+        '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px">'+
+          '<span class="tag">'+esc(s.topic)+'</span>'+
+          '<span class="small dim">'+(s.index+1)+' / '+s.questions.length+'</span>'+
+        '</div>'+
+        '<div class="bar" style="margin-bottom:18px"><i style="width:'+pct(s.index+1,s.questions.length)+'%"></i></div>'+
+        '<h3 style="font-size:17px;line-height:1.5">'+esc(q.q)+'</h3>'+
+        '<div id="quizOptions">'+q.opts.map(function(o,i){
+          return '<button class="opt'+(selected===i?' sel':'')+'" data-opt="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>';
+        }).join('')+'</div>'+
+        '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px">'+
+          '<button class="btn ghost" id="quizPrev" '+(s.index===0?'disabled':'')+'>← Previous</button>'+
+          (s.index===s.questions.length-1?
+            '<button class="btn" id="quizSubmit" '+(s.answers.some(function(a){return a===null;})?'disabled':'')+'>Submit answers</button>':
+            '<button class="btn" id="quizNext" '+(selected===null?'disabled':'')+'>Next →</button>')+
+        '</div>'+
+      '</div>'+
+      '<div class="card">'+
+        '<h3>Question navigator</h3>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+          s.questions.map(function(_,i){
+            var answered=s.answers[i]!==null;
+            return '<button class="btn '+(i===s.index?'':'ghost')+' sm" data-qindex="'+i+'" style="min-width:38px">'+
+              (answered?'✓ ':'')+(i+1)+'</button>';
+          }).join('')+
+        '</div>'+
+        '<div class="notice" style="margin-top:16px;margin-bottom:0"><span>💡</span><div>Choose the best answer. You can move back and change an answer before submitting.</div></div>'+
+      '</div>'+
+    '</div>';
+
+  $('quizExit').onclick=function(){
+    confirmBox('Exit this quiz?','Your answers in this unfinished attempt will not be saved.',function(){
+      _quizSession=null;renderQuizzes();
+    });
+  };
+  $('quizOptions').querySelectorAll('[data-opt]').forEach(function(b){
+    b.onclick=function(){
+      s.answers[s.index]=Number(b.getAttribute('data-opt'));
+      drawQuiz();
+    };
+  });
+  document.querySelectorAll('[data-qindex]').forEach(function(b){
+    b.onclick=function(){s.index=Number(b.getAttribute('data-qindex'));drawQuiz();};
+  });
+  $('quizPrev').onclick=function(){if(s.index>0){s.index--;drawQuiz();}};
+  if($('quizNext'))$('quizNext').onclick=function(){if(s.answers[s.index]!==null){s.index++;drawQuiz();}};
+  if($('quizSubmit'))$('quizSubmit').onclick=submitQuiz;
+}
+function submitQuiz(){
+  var s=_quizSession;
+  if(!s||s.answers.some(function(a){return a===null;})){
+    toast('Answer every question before submitting','warn');return;
+  }
+  var score=0;
+  s.questions.forEach(function(q,i){if(s.answers[i]===q.a)score++;});
+  var result={
+    topic:s.topic,difficulty:s.difficulty,score:score,total:s.questions.length,
+    at:Date.now(),answers:s.answers.slice()
+  };
+  S.progress.quizzes.push(result);
+  if(S.progress.quizzes.length>30)S.progress.quizzes.shift();
+  var points=score*5;
+  logActivity('📝','Completed '+s.topic+' quiz: '+score+'/'+s.questions.length,points);
+  drawQuizResult(result,s);
+}
+function drawQuizResult(result,session){
+  var p=pct(result.score,result.total);
+  var v=$('view-quizzes');
+  v.innerHTML=
+    '<div class="page-head"><h1>Assessment complete</h1>'+
+      '<p>Your result is saved locally. Review every explanation before starting another attempt.</p></div>'+
+    '<div class="grid g3" style="margin-bottom:16px">'+
+      statCard(p>=75?'🏅':p>=50?'📘':'🌱','Final score',result.score+' / '+result.total,p+'% correct')+
+      statCard('⭐','XP earned','+'+(result.score*5),'5 points per correct answer')+
+      statCard('📚','Topic',esc(result.topic),esc(result.difficulty))+
+    '</div>'+
+    '<div class="card">'+
+      '<h3>Answer review</h3>'+
+      session.questions.map(function(q,i){
+        var chosen=session.answers[i],right=chosen===q.a;
+        return '<div class="hintcard">'+
+          '<h5>'+(right?'✅':'❌')+' '+esc(q.q)+'</h5>'+
+          '<p class="small"><b>Your answer:</b> '+esc(q.opts[chosen])+'</p>'+
+          (!right?'<p class="small"><b>Correct answer:</b> '+esc(q.opts[q.a])+'</p>':'')+
+          '<p class="small muted" style="margin-top:6px"><b>Why:</b> '+esc(q.e)+'</p>'+
+        '</div>';
+      }).join('')+
+      '<div style="display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap">'+
+        '<button class="btn ghost" id="quizHome">Quiz dashboard</button>'+
+        '<button class="btn" id="quizAgain">Try again →</button>'+
+      '</div>'+
+    '</div>';
+  $('quizHome').onclick=function(){_quizSession=null;renderQuizzes();};
+  $('quizAgain').onclick=function(){startQuiz(session.topic,session.difficulty);};
+}
+
+/* ---------- 13. PROGRESS AND SWOC ---------- */
+function renderProgress(){
+  var solved=S.progress.solved.length;
+  var lessons=S.progress.lessons.length;
+  var coursePct=pct(lessons,totalLessons());
+  var avg=quizAvg();
+  var week=lastSevenDays();
+  var activeDays=Object.keys(S.progress.days).filter(function(d){
+    return S.progress.days[d]&&(S.progress.days[d].acts>0||S.progress.days[d].min>0);
+  }).length;
+  var langRows=Object.keys(S.progress.langXP).map(function(lang){
+    var xp=S.progress.langXP[lang]||0;
+    return {lang:lang,xp:xp,p:clamp(Math.round(xp/2.6),0,100)};
+  }).sort(function(a,b){return b.xp-a.xp;});
+  var swoc=makeSwoc(langRows,avg,coursePct);
+  var activityRows=S.progress.activities.slice(0,12);
+  var v=$('view-progress');
+
+  v.innerHTML=
+    '<div class="page-head"><h1>My Progress</h1>'+
+      '<p>A local snapshot of lessons, practice, quiz results, learning time and skill direction. This data stays in this browser.</p></div>'+
+    '<div class="grid g4" style="margin-bottom:16px">'+
+      statCard('📘','Topics completed',lessons,totalLessons()+' lessons available')+
+      statCard('🎯','Problems attempted',Math.max(S.progress.attempted,solved),solved+' solved')+
+      statCard('🔥','Learning streak',S.progress.streak+' days',activeDays+' active days total')+
+      statCard('⏱','Time learning',hoursText(),S.progress.minutes+' minutes tracked')+
+    '</div>'+
+    '<div class="split" style="margin-bottom:16px">'+
+      '<div class="card">'+
+        '<h3>📈 Overall learning progress</h3>'+
+        progressLine('Course lessons',lessons,totalLessons())+
+        progressLine('Challenge arena',solved,CHALLENGES.length)+
+        progressLine('Quiz performance',avg,100,true)+
+        progressLine('Daily consistency',Math.min(S.progress.streak,30),30)+
+        '<div class="notice info" style="margin-top:16px;margin-bottom:0"><span>ℹ️</span><div>Progress is educational guidance, not a certified assessment. LocalStorage can be edited or cleared by the browser.</div></div>'+
+      '</div>'+
+      '<div class="card">'+
+        '<h3>📅 Last seven days</h3>'+
+        '<div class="week">'+week.map(function(w){
+          var max=Math.max(1,Math.max.apply(null,week.map(function(x){return x.min;})));
+          return '<div class="d"><i style="height:'+Math.round(w.min/max*100)+'%"></i><span>'+w.label+'</span></div>';
+        }).join('')+'</div>'+
+        '<div class="small dim" style="margin-top:11px">'+week.reduce(function(n,w){return n+w.min;},0)+' learning minutes this week.</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card" style="margin-bottom:16px">'+
+      '<h3>💻 Programming language progress <small>XP from lessons, challenges and code runs</small></h3>'+
+      '<div class="grid g2">'+langRows.map(function(x){
+        return '<div style="padding:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px">'+
+          '<b>'+esc(x.lang)+'</b><span class="dim">'+x.xp+' XP</span></div>'+
+          '<div class="bar"><i style="width:'+x.p+'%"></i></div></div>';
+      }).join('')+'</div>'+
+    '</div>'+
+    '<div class="card" style="margin-bottom:16px">'+
+      '<h3>🧭 SWOC skill analysis <small>generated from your saved activity</small></h3>'+
+      '<div class="grid g2">'+
+        swocBox('s','💪','Strengths',swoc.strengths)+
+        swocBox('w','🔧','Weaknesses',swoc.weaknesses)+
+        swocBox('o','🚀','Opportunities',swoc.opportunities)+
+        swocBox('c','🧱','Challenges',swoc.challenges)+
+      '</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<h3>🕒 Activity history</h3>'+
+      (activityRows.length?activityRows.map(function(a){
+        return '<div class="list-row"><span>'+a.icon+'</span><span style="flex:1">'+esc(a.text)+'</span>'+
+          '<span class="small dim">'+new Date(a.at).toLocaleString()+'</span></div>';
+      }).join(''):'<div class="empty"><span class="ico">📊</span>No learning activity yet.</div>')+
+    '</div>';
+}
+function progressLine(label,value,total,alreadyPercent){
+  var p=alreadyPercent?value:pct(value,total);
+  return '<div style="margin-bottom:16px">'+
+    '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px">'+
+      '<span>'+label+'</span><span class="dim">'+(alreadyPercent?p+'%':value+' / '+total+' · '+p+'%')+'</span>'+
+    '</div><div class="bar"><i style="width:'+p+'%"></i></div></div>';
+}
+function makeSwoc(langRows,avg,coursePct){
+  var top=langRows[0],bottom=langRows[langRows.length-1];
+  var s=[],w=[],o=[],c=[];
+  if(top&&top.xp>0)s.push(top.lang+' is your strongest tracked language at '+top.xp+' XP.');
+  if(S.progress.solved.length>=3)s.push('Consistent problem practice: '+S.progress.solved.length+' challenges solved.');
+  if(avg>=70)s.push('Quiz understanding is strong at a '+avg+'% average.');
+  if(S.progress.streak>=3)s.push('A '+S.progress.streak+'-day streak shows reliable study habits.');
+  if(!s.length)s.push('You have started building a measurable learning baseline.');
+
+  if(avg<60)w.push('Quiz recall needs work; current average is '+avg+'%. Review explanations after each attempt.');
+  if(coursePct<25)w.push('Course completion is '+coursePct+'%; foundational topics still need coverage.');
+  if(S.progress.solved.length<3)w.push('Limited challenge evidence; solve at least three beginner problems.');
+  if(bottom&&bottom.xp===0)w.push(bottom.lang+' has no tracked practice yet.');
+  if(!w.length)w.push('No major weakness is visible from the current local data.');
+
+  o.push('Complete one lesson and one challenge per day for the next seven days.');
+  if(top)o.push('Use '+top.lang+' as your main language while practising DSA patterns.');
+  if(avg<80)o.push('Retake quizzes after reviewing errors to push the average above 80%.');
+  o.push('Connect a secure code runner to practise Java, Python and C++ with genuine output.');
+
+  if(S.progress.streak===0)c.push('There is no active learning streak; complete one activity today.');
+  if(S.progress.minutes<60)c.push('Tracked learning time is under one hour, so the analysis has limited evidence.');
+  c.push('Avoid copying Level 4 hints before attempting a solution independently.');
+  c.push('Local progress is device-specific until authentication and database sync are added.');
+  return {strengths:s,weaknesses:w,opportunities:o,challenges:c};
+}
+function swocBox(cls,icon,title,items){
+  return '<div class="swoc '+cls+'"><h4>'+icon+' '+title+'</h4><ul>'+
+    items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+}
+
+/* ---------- 14. SETTINGS ---------- */
+function renderSettings(){
+  var p=S.profile;
+  var v=$('view-settings');
+  v.innerHTML=
+    '<div class="page-head"><h1>Settings & Personalization</h1>'+
+      '<p>Update your profile, preferred language, interface and local learning preferences.</p></div>'+
+    '<div class="split" style="margin-bottom:16px">'+
+      '<div class="card">'+
+        '<h3>👤 Student profile</h3>'+
+        '<div class="field"><label>Display name</label><input class="inp" id="setName" maxlength="40" value="'+esc(p.name)+'"></div>'+
+        '<div class="field"><label>Email (optional, stored only in this browser)</label><input class="inp" id="setEmail" type="email" maxlength="100" value="'+esc(p.email)+'"></div>'+
+        '<div class="field"><label>Learning goal</label><textarea class="inp" id="setGoal" style="font-family:var(--font);min-height:80px" maxlength="180">'+esc(p.goalText)+'</textarea></div>'+
+        '<div class="field"><label>Avatar</label><select class="inp" id="setAvatar">'+
+          ['🧑‍💻','👩‍💻','👨‍💻','🧠','🚀','🐍','☕'].map(function(a){return '<option'+(a===p.avatar?' selected':'')+'>'+a+'</option>';}).join('')+
+        '</select></div>'+
+        '<button class="btn" id="saveProfile">Save profile</button>'+
+      '</div>'+
+      '<div class="card">'+
+        '<h3>🎯 Learning preferences</h3>'+
+        '<div class="field"><label>Preferred programming language</label><select class="inp" id="setLang">'+
+          ['Java','Python','C++','C','JavaScript'].map(function(l){return '<option'+(l===p.language?' selected':'')+'>'+l+'</option>';}).join('')+
+        '</select></div>'+
+        '<div class="field"><label>Daily activity goal</label><select class="inp" id="setDaily">'+
+          [1,2,3,4,5,6].map(function(n){return '<option value="'+n+'"'+(n===Number(p.dailyGoal)?' selected':'')+'>'+n+' activit'+(n===1?'y':'ies')+'</option>';}).join('')+
+        '</select></div>'+
+        '<div class="field"><label>Tutor explanation language</label><select class="inp" id="setHinglish">'+
+          '<option value="false"'+(!p.hinglish?' selected':'')+'>English</option>'+
+          '<option value="true"'+(p.hinglish?' selected':'')+'>Hinglish</option>'+
+        '</select></div>'+
+        '<button class="btn" id="saveLearning">Save preferences</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="split" style="margin-bottom:16px">'+
+      '<div class="card">'+
+        '<h3>🎨 Appearance</h3>'+
+        '<div class="field"><label>Theme</label><select class="inp" id="setTheme">'+
+          '<option value="dark"'+(p.theme==='dark'?' selected':'')+'>Dark navy</option>'+
+          '<option value="light"'+(p.theme==='light'?' selected':'')+'>Light</option>'+
+        '</select></div>'+
+        '<div class="field"><label>Accent color</label><select class="inp" id="setAccent">'+
+          '<option value="blue"'+(p.accent==='blue'?' selected':'')+'>Electric blue</option>'+
+          '<option value="purple"'+(p.accent==='purple'?' selected':'')+'>Purple</option>'+
+          '<option value="cyan"'+(p.accent==='cyan'?' selected':'')+'>Cyan</option>'+
+        '</select></div>'+
+        '<div class="field"><label>Text size</label><select class="inp" id="setFont">'+
+          '<option value="normal"'+(p.fontSize==='normal'?' selected':'')+'>Normal</option>'+
+          '<option value="large"'+(p.fontSize==='large'?' selected':'')+'>Large</option>'+
+        '</select></div>'+
+        '<button class="btn" id="saveAppearance">Apply appearance</button>'+
+      '</div>'+
+      '<div class="card">'+
+        '<h3>🤖 AI integration</h3>'+
+        '<div class="notice"><span>🔐</span><div><b>Use a backend proxy.</b> Never paste a model API key into this page. Secrets belong in server environment variables.</div></div>'+
+        '<div class="field"><label>Your backend tutor endpoint (optional)</label><input class="inp" id="setAI" value="'+esc(S.ai.endpoint||'')+'" placeholder="https://your-api.example.com/tutor"></div>'+
+        '<button class="btn ghost" id="saveAI">Save endpoint</button>'+
+        '<p class="small dim" style="margin-top:11px">Expected request: <code>{ message, history, language }</code>. Expected response: <code>{ answer, code? }</code>. This frontend remains in clearly labelled demo mode until the integration code is enabled.</p>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card" style="margin-bottom:16px">'+
+      '<h3>🔌 Production backend requirements</h3>'+
+      '<div class="grid g2">'+
+        '<div><div class="list-row"><span class="dot"></span><span><b>Authentication:</b> server-side sessions or short-lived tokens with secure cookies.</span></div>'+
+        '<div class="list-row"><span class="dot"></span><span><b>Database:</b> users, course progress, quiz attempts and challenge submissions.</span></div>'+
+        '<div class="list-row"><span class="dot"></span><span><b>AI proxy:</b> validates input, hides API keys and applies per-user rate limits.</span></div></div>'+
+        '<div><div class="list-row"><span class="dot"></span><span><b>Code execution:</b> Judge0 or isolated containers with CPU, memory and network limits.</span></div>'+
+        '<div class="list-row"><span class="dot"></span><span><b>Submission checks:</b> trusted hidden test cases executed only inside the sandbox.</span></div>'+
+        '<div class="list-row"><span class="dot"></span><span><b>Monitoring:</b> audit logs, abuse detection, timeouts and dependency updates.</span></div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card" style="margin-bottom:16px">'+
+      '<h3>✅ Frontend testing summary</h3>'+
+      '<div class="scroll-x"><table>'+
+        '<tr><th>Area</th><th>What is implemented</th><th>Boundary</th></tr>'+
+        '<tr><td>Navigation</td><td>Hash routing, desktop sidebar and mobile drawer</td><td>Browser-only</td></tr>'+
+        '<tr><td>Storage</td><td>Profile, progress, chat, settings, quiz and challenge state</td><td>LocalStorage is editable and device-specific</td></tr>'+
+        '<tr><td>JavaScript runner</td><td>Sandboxed iframe, captured console and four-second watchdog</td><td>Not a production-grade hostile-code sandbox</td></tr>'+
+        '<tr><td>Java/Python/C++</td><td>Remote runner integration point and real error handling</td><td>No execution without your backend</td></tr>'+
+        '<tr><td>Quizzes</td><td>Selection, navigation, score calculation and explanations</td><td>Educational question bank</td></tr>'+
+        '<tr><td>Progress</td><td>Lessons, time, XP, streak, charts and SWOC analysis</td><td>Not a certified assessment</td></tr>'+
+        '<tr><td>Responsive UI</td><td>Desktop, tablet and mobile layouts</td><td>Test final deployment in target browsers</td></tr>'+
+      '</table></div>'+
+    '</div>'+
+    '<div class="card" style="border-color:rgba(255,107,129,.4)">'+
+      '<h3>🗑 Local data</h3>'+
+      '<p class="small muted" style="margin-bottom:13px">Clearing progress removes completed lessons, scores, quiz attempts, streaks, activity history and tutor chat from this browser. Your appearance and profile will also reset.</p>'+
+      '<button class="btn danger" id="clearProgress">Clear all local data</button>'+
+    '</div>';
+
+  $('saveProfile').onclick=function(){
+    var name=$('setName').value.trim();
+    var email=$('setEmail').value.trim();
+    if(!name){toast('Display name cannot be empty','err');$('setName').focus();return;}
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Enter a valid email or leave it blank','err');return;}
+    S.profile.name=name.slice(0,40);
+    S.profile.email=email.slice(0,100);
+    S.profile.goalText=$('setGoal').value.trim().slice(0,180);
+    S.profile.avatar=$('setAvatar').value;
+    save();refreshShell();toast('Profile saved','ok');
+  };
+  $('saveLearning').onclick=function(){
+    S.profile.language=$('setLang').value;
+    S.profile.dailyGoal=Number($('setDaily').value);
+    S.profile.hinglish=$('setHinglish').value==='true';
+    save();refreshShell();toast('Learning preferences saved','ok');
+  };
+  $('saveAppearance').onclick=function(){
+    S.profile.theme=$('setTheme').value;
+    S.profile.accent=$('setAccent').value;
+    S.profile.fontSize=$('setFont').value;
+    applyTheme();save();toast('Appearance updated','ok');
+  };
+  $('saveAI').onclick=function(){
+    var url=$('setAI').value.trim();
+    if(url&&!/^https?:\/\//i.test(url)){toast('Endpoint must begin with http:// or https://','err');return;}
+    S.ai.endpoint=url;save();
+    toast(url?'AI endpoint saved. Demo mode remains active until connected in code.':'AI endpoint cleared','ok');
+  };
+  $('clearProgress').onclick=function(){
+    confirmBox('Clear all local data?','This permanently resets your profile, progress, scores, settings and tutor conversation in this browser.',function(){
+      localStorage.removeItem(KEY);
+      S=defaultState();
+      _openCourse=null;_quizSession=null;
+      applyTheme();save();refreshShell();
+      toast('All local data cleared','ok');
+      renderSettings();
+    });
+  };
+}
+
+/* ---------- 15. SEARCH, MOBILE NAVIGATION AND BOOT ---------- */
+var SEARCH_INDEX=[];
+function buildSearchIndex(){
+  SEARCH_INDEX=[];
+  COURSES.forEach(function(c){
+    SEARCH_INDEX.push({title:c.title,sub:'Course · '+c.level+' · '+c.lang,page:'academy',course:c.id,terms:(c.title+' '+c.desc+' '+c.lang+' '+c.level).toLowerCase()});
+    c.modules.forEach(function(m){
+      m.lessons.forEach(function(l){
+        SEARCH_INDEX.push({title:l.title,sub:'Lesson · '+c.title,page:'academy',course:c.id,lesson:l.id,terms:(l.title+' '+c.title+' '+m.title+' '+l.body.join(' ')).toLowerCase()});
+      });
+    });
+  });
+  CHALLENGES.forEach(function(c){
+    SEARCH_INDEX.push({title:c.title,sub:'Challenge · '+c.level,page:'challenges',challenge:c.id,terms:(c.title+' '+c.desc+' '+c.level).toLowerCase()});
+  });
+  Object.keys(QUIZZES).forEach(function(t){
+    SEARCH_INDEX.push({title:t+' quiz',sub:'Assessment · 4 questions',page:'quizzes',topic:t,terms:(t+' quiz assessment questions').toLowerCase()});
+  });
+  DSA_TABS.forEach(function(t){
+    SEARCH_INDEX.push({title:t,sub:'DSA visualization',page:'dsa',dsa:t,terms:(t+' data structure algorithm visualizer').toLowerCase()});
+  });
+  [
+    ['AI Coding Tutor','Ask programming questions','tutor'],
+    ['Code Playground','Write and run code','playground'],
+    ['Debugging Assistant','Analyze errors and common bugs','debug'],
+    ['My Progress','Charts, XP and SWOC analysis','progress'],
+    ['Settings','Profile, preferences and integration','settings']
+  ].forEach(function(x){
+    SEARCH_INDEX.push({title:x[0],sub:x[1],page:x[2],terms:(x[0]+' '+x[1]).toLowerCase()});
+  });
+}
+function initSearch(){
+  var input=$('searchInput'),results=$('searchResults');
+  input.addEventListener('input',function(){
+    var q=input.value.trim().toLowerCase();
+    if(!q){results.classList.remove('show');results.innerHTML='';return;}
+    var words=q.split(/\s+/);
+    var found=SEARCH_INDEX.filter(function(x){
+      return words.every(function(w){return x.terms.indexOf(w)>=0;});
+    }).slice(0,9);
+    results.innerHTML=found.length?found.map(function(x,i){
+      return '<button data-search="'+i+'"><b>'+highlight(x.title,q)+'</b><small>'+esc(x.sub)+'</small></button>';
+    }).join(''):'<div class="empty" style="padding:18px">No result for “'+esc(input.value)+'”.</div>';
+    results.classList.add('show');
+    results.querySelectorAll('[data-search]').forEach(function(b){
+      b.onclick=function(){
+        openSearchResult(found[Number(b.getAttribute('data-search'))]);
+      };
+    });
+  });
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){results.classList.remove('show');input.blur();}
+    if(e.key==='Enter'){
+      var first=results.querySelector('[data-search]');
+      if(first)first.click();
+    }
+  });
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('.search'))results.classList.remove('show');
+  });
+}
+function highlight(title,q){
+  var safe=esc(title),words=q.split(/\s+/).filter(Boolean);
+  words.forEach(function(w){
+    var escaped=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    safe=safe.replace(new RegExp('('+escaped+')','ig'),'<b style="color:var(--accent)">$1</b>');
+  });
+  return safe;
+}
+function openSearchResult(x){
+  if(!x)return;
+  $('searchInput').value='';$('searchResults').classList.remove('show');
+  if(x.course){
+    _openCourse=x.course;go('academy');
+    setTimeout(function(){renderAcademy();if(x.lesson)openLesson(x.course,x.lesson);},70);
+    return;
+  }
+  if(x.challenge){
+    go('challenges');setTimeout(function(){openChallenge(x.challenge);},70);return;
+  }
+  if(x.topic){
+    _quizTopic=x.topic;go('quizzes');return;
+  }
+  if(x.dsa){
+    _dsaActive=x.dsa;go('dsa');return;
+  }
+  go(x.page);
+}
+function initMobile(){
+  $('hamburger').onclick=function(){
+    $('sidebar').classList.toggle('open');
+    $('backdrop').classList.toggle('show');
+  };
+  $('backdrop').onclick=closeSidebar;
+  document.querySelectorAll('#nav a').forEach(function(a){a.onclick=closeSidebar;});
+}
+function closeSidebar(){
+  $('sidebar').classList.remove('open');
+  $('backdrop').classList.remove('show');
+}
+function verifyStaticUI(){
+  var issues=[];
+  PAGES.forEach(function(p){if(!$('view-'+p))issues.push('Missing view: '+p);});
+  document.querySelectorAll('#nav a[data-page]').forEach(function(a){
+    if(PAGES.indexOf(a.getAttribute('data-page'))<0)issues.push('Unknown navigation target: '+a.getAttribute('data-page'));
+  });
+  if(!window.localStorage)issues.push('LocalStorage is unavailable');
+  if(issues.length)console.warn('AI Coding Coach startup checks:',issues);
+  else console.info('AI Coding Coach startup checks passed: views, navigation and local storage are available.');
+}
+function boot(){
+  load();
+  buildSearchIndex();
+  initSearch();
+  initMobile();
+  refreshShell();
+  verifyStaticUI();
+  if(!location.hash)location.hash='#/dashboard';
+  route();
+}
+boot();
+</script>
+</body>
+</html>
